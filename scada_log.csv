@@ -70471,3 +70471,9 @@ timestamp, turbine_id, turbine_name, wind_speed, power_kw, battery_pct, rpm, tem
 2026-04-18T04:00:33.367Z,T2,Vertical Axis - Meteor MPPT,2.41,0,67.5,124.8,26.8,47.85,RUNNING,129.7
 2026-04-18T04:00:43.367Z,T1,Nature Power - Horizontal Axis,2.4,0,67.5,194.4,27.3,47.84,RUNNING,81.4
 2026-04-18T04:00:43.367Z,T2,Vertical Axis - Meteor MPPT,2.49,0,67.5,125.3,26.1,47.88,RUNNING,129.6
+2026-04-18T04:00:53.368Z,T1,Nature Power - Horizontal Axis,2.36,0,67.5,191.8,27.5,47.93,RUNNING,81.5
+2026-04-18T04:00:53.368Z,T2,Vertical Axis - Meteor MPPT,2.36,0,67.5,121.2,26.2,47.8,RUNNING,130.1
+2026-04-18T04:01:03.369Z,T1,Nature Power - Horizontal Axis,2.35,0,67.5,190.6,26.4,47.9,RUNNING,79
+2026-04-18T04:01:03.369Z,T2,Vertical Axis - Meteor MPPT,2.02,0,67.5,103.1,26.9,47.69,RUNNING,135.2
+2026-04-18T04:01:13.369Z,T1,Nature Power - Horizontal Axis,2.28,0,67.5,186.3,26.5,47.91,RUNNING,80.2
+2026-04-18T04:01:13.369Z,T2,Vertical Axis - Meteor MPPT,2.6,0,67.5,132,26.1,48,RUNNING,139.5
