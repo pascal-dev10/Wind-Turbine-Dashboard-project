@@ -1,0 +1,21 @@
+Last login: Sun Mar 22 08:25:35 on ttys010
+alexlelion@Mac ~ % 
+alexlelion@Mac ~ % ┌─────────────────────────────────────────────────────┐
+│  HEADER — logo, nav, clock, weather, system status  │
+├──────────────────┬──────────────────────────────────┤
+│  T1 PANEL        │  T2 PANEL                        │
+│  Horizontal      │  Vertical axis                   │
+│  turbine SVG     │  turbine SVG                     │
+│  (spins)         │  (spins)                         │
+│  stats below     │  stats beside                    │
+├──────────────────┴──────────────────────────────────┤
+│  LIVE CHART — power + wind speed, both turbines     │
+├─────────────────────────────────────────────────────┤
+│  SENSORS ROW — wind speed, direction, RPM,          │
+│  voltage, power, vibration, temperature             │
+├─────────────────────────────────────────────────────┤
+│  ALARM LOG                                          │
+└─────────────────────────────────────────────────────┘
+
+
+

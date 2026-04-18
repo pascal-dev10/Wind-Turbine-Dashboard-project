@@ -1,0 +1,3427 @@
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title> Blue Horizon - Wind Turbine Monitor</title>
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+
+        <style>
+            :root {
+                /* page and card backgrounds */
+                --bg: #f4f2ed; /* warm off-white for whole page */
+                --surface: #ffffff; /* white for card background*/
+                --surface2: #eeecea; /* slight grey */
+
+                /* lines between stuff */
+                --border: #e0ddd7;
+
+                /* text colours - three levels of emphasis */
+                --text-primary: #1a1a2e; /* headings and important values */
+                --text-secondary: #6b6b80; /* labels and subtitles */
+                --text-muted: #a8a8b8; /* placeholder */
+
+                /* orange accented colour */
+                --accent: #e8622a;
+                --accent-soft: #fdf0ea; /* very light orange for hover background*/
+                --accent2: #2c49a6;
+                --accent2-soft: #a9baf3;
+
+                /* status colours */
+                --green: #2ecc8f;
+                --green-soft: #eafaf3;
+                --amber: #f5a623;
+                --amber-soft: #fef8ee;
+                --red: #e84040;
+                --red-soft: #fdeaea;
+                --blue: #4a90d9;
+                --blue-soft: #eef4fd;
+
+                /* spacing scale - consisten gaps used throughout */
+                --gap-sm: 8px;
+                --gap-md: 16px;
+                --gap-lg: 24px;
+                --gap-xl: 32px;
+
+                /* cards/buttons corner */
+                --radius-sm: 8px;
+                --radius-md: 14px;
+                --radius-lg: 20px;
+
+                /* soft drop shadows to lift cards bakground */
+                --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+                --shadow-md: 0 4px 20px rgba(0,0,0,0.08);
+            }
+
+            /* RESET */
+
+            *, *::before, *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            /* base style for whole page */
+            body {
+                background: var(--bg);
+                color: var(--text-primary);
+                font-family: 'DM Sans', sans-serif;
+                font-size: 14px;
+                line-height: 1.5;
+                min-height: 100vh;
+            }
+
+            /* PAGE WRAPPER 
+            Centers everything on screen and adds padding so
+            content never touches the screen edges.
+            flex-direction: column means sections stack top to bottom.
+            gap puts equal space between every section automatically. */
+
+            .page {
+                max-width: 1440px;
+                margin: 0 auto;
+                padding: var(--gap-lg);
+                display: flex;
+                flex-direction: column;
+                gap: var(--gap-lg);
+            }
+
+            /* CARD - base style for sections */
+            .card {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-lg);
+                box-shadow: var(--shadow-sm);
+                overflow: hidden;
+            }
+
+            /* Title bar at the top of each card */
+            .card-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: var(--gap-md) var(--gap-lg);
+                border-bottom: 1px solid var(--border);
+                background: var(--surface2);
+            }
+
+            /* small uppercase labels inside card header */
+            .card-title {
+                font-size: 12px;
+                font-weight: 600;
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+                color: var(--text-secondary);
+            }
+
+            .card-body {
+                padding: var(--gap-lg);
+            }
+
+            /* Header Bar*/
+            .header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-lg);
+                padding: var(--gap-md) var(--gap-xl);
+                box-shadow: var(--shadow-sm);
+            }
+
+            /* logo area */
+            .header-logo {
+                display: flex;
+                align-items: center;
+                gap: var(--gap-sm);
+            }
+
+            .logo-mark {
+                width: 80px;
+                height: 54px;
+                border-radius: var(--radius-sm);
+                object-fit: contain;
+            }
+
+            .logo-name {
+                font-family: 'DM Serif Display', serif;
+                font-size: 20px;
+                letter-spacing: -0.5px;
+            }
+
+            .logo-sub {
+                font-size: 11px;
+                color: var(--text-muted); 
+            }
+
+            /* Navigation tab container */
+            .header-nav {
+                display: flex;
+                gap: 4px;
+                background: var(--surface2);
+                padding: 4px;
+                border-radius: var(--radius-md);
+                border: 1px solid var(--border);
+            }
+
+            /* Individual nav tab button */
+            .nav-tab {
+                padding: 6px 16px;
+                border-radius: var(--radius-sm);
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--text-secondary);
+                cursor: pointer;
+                transition: all 0.2s;
+                border: none;
+                background: transparent;
+                font-family: 'DM Sans', sans-serif;
+            }
+
+            /* Bubble tabs */
+            .nav-tab.active {
+                background: var(--surface);
+                color: var(--text-primary);
+                box-shadow: var(--shadow-sm);
+            }
+
+            /* Clock and Status bar */
+            .header-right {
+                display: flex;
+                align-items: center;
+                gap: var(--gap-lg);
+            }
+
+            /* Time display */
+            .clock-time {
+                font-family: 'DM Serif Display', serif;
+                font-size: 22px;
+                line-height: 1;
+            }
+
+            /* Date below clock */
+            .clock-date {
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-top: 2px;
+            }
+
+            /* STATUS PILL/BAR */
+            .status-pill {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                padding: 7px 14px;
+                border-radius: 99px;
+                font-size: 12px;
+                font-weight: 600;
+                border: 1.5px solid;
+            }
+
+            .status-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+            }
+
+            /* Green = system is running fine */
+            .status-pill.online {
+                background: var(--green-soft);
+                color: var(--green);
+                border-color: var(--green);
+            }
+
+            .status-pill.online .status-dot {
+                background: var(--green);
+                box-shadow: 0 0 6px var(--green);
+                animation: pulse 2s infinite;
+            }
+
+            /* Amber = system is stopped but NO fault */
+            .status-pill.standby {
+                background: var(--amber-soft);
+                color: var(--amber);
+                border-color: var(--amber);
+            }
+
+            .status-pill.standby .status-dot {
+                background: var(--amber);
+            }
+
+            /* Red = something is wrong */
+            .status-pill.fault {
+                background: var(--red-soft);
+                color: var(--red);
+                border-color: var(--red);
+            }
+
+            .status-pill.fault .status-dot {
+                background: var(--red);
+                animation: pulse 0.5s infinite; /* fast blink on fault */
+            }
+
+            /* pulse animation used by status dot */
+            @keyframes pulse {
+                0%, 100% {opacity: 1; }
+                50%  {opacity: 0.3;}
+            }
+
+            /* Turbines Panels Row */
+
+            .turbines-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr; /* two equal columns */
+                gap: var(--gap-lg);
+            }
+
+            /* inner layout of each panel */
+            
+            .turbine-inner {
+                display: flex;
+                flex-direction: column;
+                gap: var(--gap-md);
+                padding: var(--gap-lg);
+            }
+
+            /* placeholder box where the SVG animation will go */
+            .turbine-visual {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 280px;
+                background: var(--surface2);
+                border-radius: var(--radius-md);
+                border: 1px solid var(--border);
+                color: var(--text-muted);
+                font-size: 12px;
+                letter-spacing: 1px;
+                overflow: hidden;
+            }
+
+            /* Turbine Stats Grid 6in total:
+            (wind,power,rpm,efficiency, runtime, faults) */
+            .turbine-stats {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1px;
+                background: var(--border);
+                border-radius: var(--radius-sm);
+                overflow: hidden;
+            }
+
+            /* each individual stat box */
+            .stat-cell {
+                background: var(--surface);
+                padding: var(--gap-md);
+            }
+
+            .stat-label {
+                font-size: 10px;
+                font-weight: 600;
+                letter-spacing: 1.2px;
+                text-transform: uppercase;
+                color: var(--text-muted);
+                margin-bottom: 4px;
+            }
+
+            .stat-value {
+                font-family: 'DM Serif Display', serif;
+                font-size: 24px;
+                color: var(--text-primary);
+                line-height: 1;
+            }
+
+            .stat-unit {
+                font-size: 11px;
+                color: var(--text-secondary);
+                margin-top: 3px;
+            }
+
+            .turbine-controls {
+                display: flex;
+                gap: var(--gap-sm);
+            }
+
+            /* Button styles */
+            .btn {
+                flex: 1;
+                padding: 9px;
+                border-radius: var(--radius-sm);
+                font-family: 'DM Sans', sans-serif;
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.15s;
+                background: transparent;
+                border: 1.5px solid;
+            }
+
+            /* Each button has its own colour */
+            .btn-start {
+                color: var(--green);
+                border-color: var(--green);
+            }
+            .btn-start:hover {
+                background: var(--green-soft);
+            }
+
+            .btn-stop {
+                color: var(--amber);
+                border-color: var(--amber);
+            }
+            .btn-stop:hover {
+                background: var(--amber-soft);
+            }
+
+            .btn-reset { 
+                color: var(--red);
+                border-color: var(--red);
+            }
+            .btn-reset:hover {
+                background: var(--red-soft);
+            }
+
+
+            /* CHART */
+
+            .chart-wrap {
+                position: relative;
+                height: 220px;
+            }
+
+
+            /* Sensors row */
+            .sensors-row {
+                display: grid;
+                grid-template-columns: repeat(7, 1fr);
+                gap: var(--gap-md);
+            }
+
+            /* Individual sensor card */
+            .sensor-card {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-md);
+                padding: var(--gap-md);
+                box-shadow: var(--shadow-sm);
+                display: flex;
+                flex-direction: column;
+                gap: var(--gap-sm);
+            }
+
+            /* coloured square icon at the top of each sensor card */
+            .sensor-icon {
+                width: 32px;
+                height: 32px;
+                border-radius: var(--radius-sm);
+                background: var(--accent2-soft);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 16px;
+            }
+
+            /* sensor name */
+            .sensor-label {
+                font-size: 10px;
+                font-weight: 600;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                color: var(--text-muted);
+            }
+
+            /* the live reading number */
+            .sensor-value {
+                font-family: 'DM Serif Display', serif;
+                font-size: 22px;
+                color: var(--text-primary);
+                line-height: 1;
+            }
+
+            /* unit label below the number */
+            .sensor-unit {
+                font-size: 10px;
+                color: var(--text-secondary);
+            }
+
+            .sensor-bar-wrap {
+                height: 4px;
+                background: var(--surface2);
+                border-radius: 99px;
+                overflow: hidden;
+                margin-top: auto;
+            }
+
+            .sensor-bar {
+                height: 100%;
+                border-radius: 99px;
+                background: var(--accent2);
+                transition: width 0.8s ease;
+                width: 0%;
+            }
+
+
+            /* Alarm Log Table */
+            .alarm-scroll {
+                max-height: 220px;
+                overflow-y: auto;
+            }
+            .alarm-scroll::-webkit-scrollbar { width: 4px; }
+            .alarm-scroll::-webkit-scrollbar-track { background: var(--surface2); }
+            .alarm-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+            .alarm-scroll-full {
+                max-height: 600px;
+                overflow-y: auto;
+            }
+            .alarm-scroll-full::-webkit-scrollbar { width: 4px; }
+            .alarm-scroll-full::-webkit-scrollbar-track { background: var(--surface2); }
+            .alarm-scroll-full::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+            /* Shared alarm table styles */
+            .alarm-table { width: 100%; border-collapse: collapse; }
+
+            .alarm-table thead th {
+                position: sticky;
+                top: 0;
+                background: var(--surface2);
+                padding: 11px 18px;
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+                color: var(--text-muted);
+                text-align: left;
+                border-bottom: 1px solid var(--border);
+                z-index: 1;
+            }
+
+            .alarm-table tbody tr {
+                border-bottom: 1px solid var(--border);
+                transition: background 0.12s;
+                border-left: 3px solid transparent;
+            }
+            .alarm-table tbody tr:hover { background: var(--surface2); }
+
+            /* left border colour by alarm type */
+            tr.alarm-normal { border-left-color: var(--green); }
+            tr.alarm-warn   { border-left-color: var(--amber); }
+            tr.alarm-fault  { border-left-color: var(--red); }
+            tr.alarm-idle   { border-left-color: var(--border); }
+
+            .alarm-table td {
+                padding: 13px 18px;
+                font-size: 13.5px;
+                vertical-align: middle;
+            }
+
+            .alarm-time {
+                color: var(--text-muted);
+                white-space: nowrap;
+                font-size: 12px;
+                font-variant-numeric: tabular-nums;
+            }
+            .alarm-unit {
+                font-weight: 700;
+                color: var(--accent2);
+                font-size: 13px;
+            }
+            .alarm-msg { color: var(--text-primary); }
+
+            /* Type badge — coloured pill */
+            .alarm-badge {
+                display: inline-block;
+                padding: 3px 10px;
+                border-radius: 99px;
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+            .badge-normal { background: var(--green-soft);  color: var(--green); }
+            .badge-warn   { background: var(--amber-soft);  color: var(--amber); }
+            .badge-fault  { background: var(--red-soft);    color: var(--red);   }
+            .badge-idle   { background: var(--surface2);    color: var(--text-muted); }
+
+
+            /* FAULT BANNER */
+
+            #faultBanner {
+                display: none;
+                background: var(--red);
+                color: white;
+                text-align: center;
+                padding: 10px;
+                font-size: 13px;
+                font-weight: 600;
+                letter-spacing: 2px;
+                border-radius: var(--radius-md);
+                animation: bannerBlink 0.8s infinite;
+            }
+
+            #faultBanner.show { display: block; }
+
+            @keyframes bannerBlink { 50% { opacity: 0.7; } }
+
+            /* 
+            Turbine Spin Animations 
+            A full 360 rotation. The speed is controlled by animation-duration
+            which Javascript updates live based on wind speed from the server.
+            slower duration number = faster spin.
+            */
+
+            @keyframes spinT1 {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+            @keyframes spinT2 {
+                from {transform: rotate(0deg); }
+                to {transform: rotate(360deg); }
+            }
+
+            .weather-widget {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 6px 14px;
+                background: var(--surface2);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-md);
+            }
+            .weather-icon { font-size: 20px; line-height: 1;}
+            .weather-temp {
+                font-family: 'DM Serif Display', serif;
+                font-size: 18px;
+                color: var(--text-primary);
+                line-height: 1;
+            }
+            .weather-desc {
+                font-size: 10px;
+                color: var(--text-muted);
+                letter-spacing: 0.5px;
+                margin-top: 2px;
+            }
+
+            .tab-section {
+                display: none;
+                opacity: 0;
+            }
+            .tab-section.active {
+                display: flex;
+                flex-direction: column;
+                gap: var(--gap-lg);
+                opacity: 1;
+                animation: tabFadeIn 0.2s ease;
+            }
+            @keyframes tabFadeIn {
+                from { opacity: 0; transform: translateY(4px); }
+                to   { opacity: 1; transform: translateY(0); }
+            }
+
+            /* ANALYTICS */
+            .analytics-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: var(--gap-lg);
+            }
+            .analytics-stats {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: var(--gap-md);
+            }
+            .a-stat {
+                background: var(--surface2);
+                border-radius: var(--radius-md);
+                padding: var(--gap-md);
+            }
+            .a-stat-label {
+                font-size: 10px;
+                font-weight: 600;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                color: var(--text-muted);
+                margin-bottom: 6px;
+            }
+            .a-stat-value {
+                font-family: 'DM Serif Display', serif;
+                font-size: 22px;
+                color: var(--text-primary);
+            }
+
+            /* ALARM FILTERS */
+            .alarm-filters {
+                display: flex;
+                gap: 6px;
+            }
+            .filter-btn {
+                padding: 4px 12px;
+                border-radius: 99px;
+                border: 1.5px solid var(--border);
+                background: transparent;
+                font-family: 'DM Sans', sans-serif;
+                font-size: 11px;
+                font-weight: 600;
+                color: var(--text-muted);
+                cursor: pointer;
+                transition: all 0.15s;
+            }
+            .filter-btn.active,
+            .filter-btn:hover {
+                background: var(--accent2);
+                border-color: var(--accent2);
+                color: white;
+            }
+
+            /* SETTINGS */
+            .settings-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: var(--gap-lg);
+            }
+            .settings-form {
+                display: flex;
+                flex-direction: column;
+                gap: var(--gap-md);
+            }
+            .setting-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: var(--gap-md);
+                padding-bottom: var(--gap-md);
+                border-bottom: 1px solid var(--border);
+            }
+            .setting-row:last-of-type {
+                border-bottom: none;
+            }
+            .setting-label {
+
+                font-size:13px;
+                font-weight: 500;
+                color:var(--text-secondary);
+                flex: 1;
+            }
+            .setting-input {
+                width: 200px;
+                padding: 7px 12px;
+                border: 1.5px solid var(--border);
+                border-radius: var(--radius-sm);
+                font-family: 'DM Sans', sans-serif;
+                font-size: 13px;
+                background: var(--surface2);
+                color: var(--text-primary);
+                transition: border-color 0.15s;
+            }
+            .setting-input:focus {
+                outline: none;
+                border-color: var(--accent2);
+            }
+            .settings-btn {
+                padding: 9px 20px;
+                border-radius: var(--radius-sm);
+                font-family: 'DM Sans', sans-serif;
+                font-size: 13px;
+                font-weight: 600;
+                cursor: pointer;
+                border: none;
+                transition: all 0.15s;
+                text-decoration:  none;
+                display: inline-block;
+                text-align: center;
+            }
+            .btn-primary {
+                background: var(--accent2);
+                color: white;
+            }
+            .btn-primary:hover { opacity: 0.85; }
+            .btn-secondary {
+                background: var(--surface2);
+                color: var(--text-secondary);
+                border: 1.5px solid var(--border);
+            }
+            .btn-secondary:hover { background: var(--border); }
+
+            /* Time range controls */
+            .chart-controls {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .time-btn {
+                padding: 4px 12px;
+                border-radius: 99px;
+                border: 1.5px solid var(--border);
+                background: transparent;
+                font-family: 'DM Sans', sans-serif;
+                font-size: 11px;
+                font-weight: 600;
+                color: var(--text-muted);
+                cursor: pointer;
+                transition: all 0.15s;
+            }
+            .time-btn.active,
+            .time-btn:hover {
+                background: var(--accent2);
+                border-color: var(--accent2);
+                color: white;
+            }
+            .zoom-wrap {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 11px;
+                color: var(--text-muted);
+            }
+            .zoom-wrap input[type=range] {
+                width: 80px;
+                accent-color: var(--accent2);
+            }
+            .chart-subtitle {
+                font-size: 11px;
+                color: var(--text-muted);
+                font-weight: 500;
+            }
+
+            body.dark {
+                --bg: #0f0f14;
+                --surface: #1a1a24;
+                --surface2: #22222e;
+                --border: #2e2e3e;
+                --text-primary: #e8e8f0;
+                --text-secondary: #9090a8;
+                --text-muted: #5a5a72;
+            }
+
+            /* Battery card stat cells */
+            .stat-cell {
+                background: var(--surface2);
+                border-radius: var(--radius-sm);
+                padding: 10px 14px;
+                text-align: center;
+            }
+            .stat-label {
+                font-size: 10px;
+                font-weight: 600;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                color: var(--text-muted);
+                margin-bottom: 4px;
+            }
+            .stat-value {
+                font-family: 'DM Serif Display', serif;
+                font-size: 18px;
+                color: var(--text-primary);
+            }
+
+            /* Dark mode turbine visuals — direct SVG element targeting
+               Replace the light sky background with deep navy.
+               Recolour blades, nacelle and tower to steel blue tones.
+               Uses direct SVG element targeting — no filter tricks.
+            */
+
+            /* Sky / background rect */
+            body.dark #visual-T1 svg rect.sky,
+            body.dark #visual-T2 svg rect.sky {
+                fill: #0d1b35 !important;
+            }
+
+            /* Background container */
+            body.dark #visual-T1,
+            body.dark #visual-T2 {
+                background: #0d1b35 !important;
+                border-radius: var(--radius-md);
+            }
+
+            @media (max-width: 768px) {
+                .turbine-grid {grid-template-columns: 1fr !important; }
+                .sensor-grid { grid-template-columns: repeat(2, 1fr) !important; }
+                .turbine-stats { grid-template-columns: repeat(3, 1fr) !important; }
+                .nav-tabs { gap: 2px; }
+                .nav-tabs { padding: 6px 10px; font-size: 12px; }
+                .header-left .logo-name { font-size: 18px; }
+                .card-body { padding: 12px; }
+                #visual-T1, #visual-T2 { height: 200px; }
+                .settings-grid { grid-template-columns: 1fr !important; }
+                .analytics-grid { grid-template-columns: 1fr !important; }
+            }
+
+        </style>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chartsjs-plugin-annotation@3"></script>
+    </head>
+    <body>
+        <div class="page">
+
+            <div id="faultBanner"> TURBINE FAULT DETECTED - CHECK SYSTEM IMMEDIATELY </div>
+
+            <header class="header">
+
+                <!--Left: logo icon + name + subtitle-->
+                <div class="header-logo">
+                    <img src="Logo.png" alt="Blue Horizon Logo" class="logo-mark">
+                    <div>
+                        <div class="logo-name">Blue Horizon</div>
+                        <div class="logo-sub">48V Wind Array · SCADA v2</div>
+                    </div>
+                </div>
+
+
+                <!--centre navigation tabs-->
+                <nav class="header-nav">
+                    <button class="nav-tab active" data-tab="dashboard">Dashboard</button> 
+                    <button class="nav-tab" data-tab="analytics">Analytics</button>
+                    <button class="nav-tab" data-tab="alarms">Alarms</button>
+                    <button class="nav-tab" data-tab="settings">Settings</button>
+                </nav>
+
+                <!--Live clock + system status badge-->
+                <div class="header-right">
+
+                    <div class="weather-widget" id="realWindWidget" style="margin-right:0">
+                        <div class="weather-icon">🌬️</div>
+                        <div>
+                            <div class="weather-temp" id="realWindDisplay">-- m/s</div>
+                            <div class="weather-desc" id="realWindLabel">Munster WA · Live </div>
+                        </div>
+                    </div>
+
+                    <div class="weather-widget">
+                        <div class="weather-icon" id="weatherIcon">⛅️</div>
+                    <div>
+                        <div class="weather-temp" id="weatherTemp">--°C</div>
+                        <div class="weather-desc" id="weatherDesc">perth, WA</div>
+                        </div>
+
+                        <div>
+                    <!--id=clock and id=clockDate are updated every second by js-->
+                        <div class="clock-time" id="clock">00:00:00</div>
+                        <div class="clock-date" id="clockDate">-</div>       
+                        <button onclick="toggleDark()" style="background:none;border:1.5px solid var(--border);
+                        border-radius:99px;padding:5px 12px;cursor:pointer;font-size:14px;" id="darkBtn">🌙</button>
+                    </div>
+
+                    <div class="status-pill standby" id="sysPill">
+                        <div class="status-dot"></div>
+                        <span id="sysStatusText">STANDBY</span>
+                    </div>
+                </div>
+            </div>
+     </header>
+
+            <section id="section-dashboard" class="tab-section active">
+
+            <!--Turbine Panels
+            T1 on the left and T2 on the right--> 
+
+            <div class="turbines-row">
+
+                <!--T1-Turbine Alpha--> 
+                <div class="card" id="panel-T1">
+                    <div class="card-header">
+                        <span class="card-title">Turbine Alpha, Horizontal-axis - T1</span>
+
+                        <!--individual turbine status--> 
+
+                        <div class="status-pill standby" id="pill-T1">
+                            <div class="status-dot"></div>
+                            <span id="statusText-T1">STOPPED</span>
+                        </div>
+                    </div>
+                    <div class="turbine-inner">
+
+                        <!-- ////// SVG Animation coming up ///////-->
+                         <div class="turbine-visual" id="visual-T1">
+                            <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                                <g transform="translate(0, 12) scale(1.18)" style="transform-origin: 100px 90px">
+                                <defs>
+
+                                    <linearGradient id="skyT1" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#c8d8f8"/>
+                                        <stop offset="100%" stop-color="#dce8ff"/>
+                                    </linearGradient>
+
+                                    <linearGradient id="towerGrad" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#94a3b8"/>
+                                        <stop offset="40%" stop-color="#e2e8f0"/>
+                                        <stop offset="100%" stop-color="#b0bec5"/>
+                                    </linearGradient>
+
+                                    <linearGradient id="bladeT1" x1="0" y1="1" x2="0" y2="0">
+                                        <stop offset="0%" stop-color="#1e3a5f"/>
+                                        <stop offset="60%" stop-color="#94a3b8"/>
+                                        <stop offset="100%" stop-color="#cbd5e1"/>
+                                    </linearGradient>          
+                                    
+                                    <linearGradient id="nacelleGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#94a3b8"/>
+                                        <stop offset="100%" stop-color="#64748b"/>
+                                    </linearGradient>
+                                 </defs>
+
+                                 <rect class="sky" width="200" height="250" fill="url(#skyT1)" rx="10"/>
+                                 
+                                 <rect x="0" y="148" width="200" height="2" fill="#c7d7f0" opacity="0.5"/>
+
+                                 <rect x="0" y="150" width="200" height="30" fill="#1e3a5c"/>
+
+                                 <ellipse cx="100" cy="152" rx="14" ry="3" fill="#a0a8a0" opacity="0.4"/>
+
+                                 <!-- Tower-->
+
+                                 <polygon points="97.5,62 102.5,62 109,150 91,150"
+                                          fill="url(#towerGrad)"/>
+
+                                <line x1="91" y1="150" x2="97.5" y2="62"
+                                stroke="#4a90d9" stroke-width="0.8" opacity="0.6"/>
+
+                                <rect x="86" y="56" width="28" height="14" rx="4"
+                                fill="url(#nacelleGrad)"/>
+
+                                <ellipse cx="114" cy="61.5" rx="4" ry="5.5" fill="#78909c"/>
+
+                                <rect x="87" y="56.5" width="26" height="3" rx="2"
+                                fill="#cfd8dc" opacity="0.4"/>
+
+                                <!-- Blades Group -->
+
+                                <g id="t1-blades"
+                                style="
+                                transform-origin:100px 62px;
+                                animation:spinT1 4s linear infinite;
+                                animation-play-state: paused;">
+                            
+                                <!-- Blade 1 - upward -->
+                            <path d="M 98,62 C 95,50 94,30 100,15 C 106,30 105,50 102,62 Z"
+                                  fill="url(#bladeT1)" opacity="0.95"/>
+
+                                <!-- Blade 2 - 120 degrees clockwise from blade 1 -->
+                            <path d="M 98,62 C 95,50 94,30 100,15 C 106,30 105,50 102,62 Z"
+                                  fill="url(#bladeT1)" opacity="0.95"
+                                  style="transform-origin:100px 62px; transform:rotate(120deg)"/>  
+                                  
+                                  <!-- Blade 3 - 240 degrees clockwise from blade 1 -->
+                            <path d="M 98,62 C 95,50 94,30 100,15 C 106,30 105,50 102,62 Z"
+                                  fill="url(#bladeT1)" opacity="0.95"
+                                  style="transform-origin:100px 62px; transform:rotate(240deg)"/>
+
+                            
+                            <!-- Hub -->
+
+                            <circle cx="100" cy="62" r="7" fill="#475569"/>
+                            <circle cx="100" cy="62" r="5" fill="#64748b"/>
+                            <circle cx="100" cy="62" r="2.5" fill="#94a3b8"/>
+                        </g>
+
+                        <!-- Label -->
+                         <text x="100" y="166" text-anchor="middle"
+                               font-family="DM Sans, sans-serif"
+                               font-size="8.5" fill="#64748b" letter-spacing="1.5"
+                               font-weight="600">
+                            Horizontal-axis TURBINE ALPHA
+                        </text>
+                        </g>
+                     </svg>
+                 </div>
+
+
+                       <!--6 stats cells--> 
+                       <div class="turbine-stats">
+                        <div class="stat-cell">
+                            <div class="stat-label">Wind</div>
+                            <div class="stat-value" id="wind-T1">-</div>
+                            <div class="stat-unit">m/s</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-label">Power</div>
+                            <div class="stat-value" id="power-T1">-</div>
+                            <div class="stat-unit">kW <span id="ramp-T1" style="display:none;font-size:10px;color:var(--amber);font-weight:600;">⚡ ramping</span></div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-label">RPM</div>
+                            <div class="stat-value" id="rpm-T1">-</div>
+                            <div class="stat-unit">rev/min</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-label">Efficiency</div>
+                            <div class="stat-value" id="eff-T1">-</div>
+                            <div class="stat-unit">%</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-label"> Runtime</div>
+                            <div class="stat-value" id="runtime-T1">-</div>
+                            <div class="stat-unit">hrs</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-label">Faults</div>
+                            <div class="stat-value" id="faults-T1">0</div>
+                            <div class="stat-unit">total</div>
+                        </div>
+                       </div>
+
+                       <!--Send command to script--> 
+
+                       <div class="turbine-controls">
+                        <button class="btn btn-start" onclick="sendCmd('T1', 'start')"> Start</button>
+                        <button class="btn btn-stop" onclick="sendCmd('T1', 'stop')"> Stop</button>
+                        <button class="btn btn-reset" onclick="sendCmd('T1', 'reset')"> Reset</button>
+                       </div>
+                    </div>
+                </div>
+
+                <!--T2 - Turbine Beta--> 
+                <div class="card" id="panel-T2">
+                    <div class="card-header">
+                        <span class="card-title">Turbine Beta -T2</span>
+                        <div class="status-pill standby" id="pill-T2">
+                            <div class="status-dot"></div>
+                            <span id="statusText-T2">STOPPED</span>
+                        </div>
+                    </div>
+                    <div class="turbine-inner">
+
+
+                        <div class="turbine-visual" id="visual-T2">
+                         <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                            <g transform="translate(0, 12) scale(1.18)" style="transform-origin: 100px 90px;">
+                            <defs>
+                                <linearGradient id="skyT2" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%"   stop-color="#c8d8f8"/>
+                                    <stop offset="100%" stop-color="#dce8ff"/>
+                                </linearGradient>
+
+                                <linearGradient id="vatBlade" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#1e3a5f"/>
+                                    <stop offset="50%" stop-color="#94a3b8"/>
+                                    <stop offset="100%" stop-color="#64748b"/>
+                                </linearGradient>
+
+                                <linearGradient id="shaftGrad" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#2c6fad"/>
+                                    <stop offset="50%" stop-color="#cfd8dc"/>
+                                    <stop offset="100%" stop-color="#90a4ae"/>
+                                </linearGradient>
+                            </defs>
+
+                            <rect class="sky" width="200" height="250" fill="url(#skyT2)" rx="10"/>
+                            <rect x="0" y="148" width="200" height="2" fill="#c7d7f0" opacity="0.5"/>
+
+                            <rect x="0" y="150" width="200" height="30" fill="#1e3a5c"/>
+                            <ellipse cx="100" cy="152" rx="18" ry="4" fill="#a0a8a0" opacity="0.35"/>
+
+                            <rect x="88" y="145" width="24" height="7" rx="2" fill="#94a3b8"/>
+                            <rect x="90" y="143" width="24" height="7" rx="1" fill="#b0bec5"/>
+
+                            <!-- Rotor Group -->
+
+                            <g id="t2-rotor"
+                               style="transform-origin:100px 88px;
+                                      animation: spinT2 4s linear infinite;
+                                      animation-play-state: paused">
+                                    
+                                    
+                            <!-- vertical curved blades -->
+
+                            <!-- Blade 1 -->
+                            <path d="M 100,22 C 138,40 138,136 100,154"
+                                  fill="none"
+                                  stroke="url(#vatBlade)"
+                                  stroke-width="4.5"
+                                  stroke-linecap="round"
+                                  opacity="0.92"/>
+
+                            <!-- Blade 2-->
+                             <path d="M 100,22 C 138,40 138,136 100,154"
+                                   fill="none"
+                                   stroke="url(#vatBlade)"
+                                   stroke-width="4.5"
+                                   stroke-linecap="round"
+                                   opacity="0.92"
+                                   style="transform-origin:100px 88px; transform:rotate(120deg)"/>
+
+                            <!-- Blade 3 -->
+                             <path d="M 100,22 C 138,40 138,136 100,154"
+                                   fill="none"
+                                   stroke="url(#vatBlade)"
+                                   stroke-width="4.5"
+                                   stroke-linecap="round"
+                                   opacity="0.92"
+                                   style="transform-origin:100px 88px; transform:rotate(240deg)"/>
+                            
+                            
+                            <line x1="100" y1="42" x2="130" y2="50"
+                                  stroke="#79909c" stroke-width="1.5" opacity="0.7"/>
+
+                            <line x1="100" y1="42" x2="130" y2="50"
+                                  stroke="#78909c" stroke-width="1.5" opacity="0.7"
+                                  style="transform-origin:100px 88px; transform:rotate(120deg)"/>
+
+                            <line x1="100" y1="42" x2="130" y2="50"
+                                  stroke="#78909c" stroke-width="1.5" opacity="0.7"
+                                  style="transform-origin:100px 88px; transform:rotate(240deg)"/>
+
+                            <!---->
+
+                            <line x1="100" y1="134" x2="130" y2="126"
+                                  stroke="#78909c" stroke-width="1.5" opacity="0.7"/>
+
+                            <line x1="100" y1="134" x2="130" y2="126"
+                                  stroke="#78909c" stroke-width="1.5" opacity="0.7"
+                                  style="transform-origin:100px 88px; transform:rotate(120deg)"/>
+                            <line x1="100" y1="134" x2="130" y2="126"
+                                  stroke="#78909c" stroke-width="1.5" opacity="0.7"
+                                  style="transform-origin:100px 88px; transform:rotate(240deg)"/>
+                            </g>
+
+                            <!-- Central Shaft -->
+
+                            <rect x="98.5" y="20" width="3" height="125" rx="1.5"
+                                  fill="url(#shaftGrad)"/>
+
+                                
+                            <ellipse cx="100" cy="20" rx="5" ry="3" fill="#64748b"/>
+
+                            <ellipse cx="100" cy="88" rx="6" ry="4" fill="#64748b"/>
+                            <ellipse cx="100" cy="88" rx="3.5" ry="2.5" fill="#94a3b8"/>
+
+                            <text x="100" y="166" text-anchor="middle"
+                                  font-family="DM Sans, sans-serif"
+                                  font-size="8.5" fill="#64748b" letter-spacing="1.5"
+                                  font-weight="600">
+                                Vertical-axis  TURBINE BETA 
+                            </text>
+                            </g>
+                         </svg>
+                    </div>
+
+                        <div class="turbine-stats">
+                            <div class="stat-cell">
+                                <div class="stat-label"> Wind</div>
+                                <div class="stat-value" id="wind-T2">-</div>
+                                <div class="stat-unit">m/s</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-label">Power</div>
+                                <div class="stat-value" id="power-T2">-</div>
+                                <div class="stat-unit">kW <span id="ramp-T2" style="display:none;font-size:10px;color:var(--amber);font-weight:600;">⚡ ramping</span></div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-label">RPM</div>
+                                <div class="stat-value" id="rpm-T2">-</div>
+                                <div class="stat-unit">rev/min</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-label">Efficiency</div>
+                                <div class="stat-value" id="eff-T2">-</div>
+                                <div class="stat-unit">%</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-label">Runtime</div>
+                                <div class="stat-value" id="runtime-T2">-</div>
+                                <div class="stat-unit">hrs</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-label">Faults</div>
+                                <div class="stat-value" id="faults-T2">0</div>
+                                <div class="stat-unit">total</div>
+                            </div>
+                        </div>
+                        <div class="turbine-controls">
+                            <button class="btn btn-start" onclick="sendCmd('T2', 'start')"> Start</button>
+                            <button class="btn btn-stop" onclick="sendCmd('T2', 'stop')"> Stop</button>
+                            <button class="btn btn-reset" onclick="sendCmd('T2', 'reset')"> Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!--Live Chart--> 
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Live Power &amp; Wind — Both Turbines</span>
+                    <div style="display:flex;align-items:center;gap:14px;">
+                        <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
+                            <span style="color:var(--text-muted)">🌬️ Munster:</span>
+                            <strong id="dashRealWind" style="color:var(--accent)">-- m/s</strong>
+                            <span style="color:var(--border)">|</span>
+                            <span style="color:var(--text-muted)">Sim avg:</span>
+                            <strong id="dashSimWind" style="color:var(--green)">-- m/s</strong>
+                        </div>
+                        <div class="chart-controls" id="dashTimeControls">
+                            <button class="time-btn active" onclick="setDashRange(2,this)">2min</button>
+                            <button class="time-btn" onclick="setDashRange(10,this)">10min</button>
+                            <button class="time-btn" onclick="setDashRange(30,this)">30min</button>
+                            <button class="time-btn" onclick="setDashRange(60,this)">1hr</button>
+                            <div class="zoom-wrap">
+                                <span>Zoom</span>
+                                <input type="range" id="dashZoom" min="10" max="100" value="100"
+                                    oninput="applyDashZoom(this.value)"/>
+                                <span id="dashZoomLabel">100%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-wrap">
+                        <canvas id="chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!--Sensors-row--> 
+            <div class="sensors-row">
+
+                <div class="sensor-card">
+                    <div class="sensor-icon">💨</div>
+                    <div class="sensor-label"> Wind Speed</div>
+                    <div class="sensor-value" id="s-windspeed">-</div>
+                    <div class="sensor-unit"> m/s</div>
+
+                    <div class="sensor-bar-wrap">
+                        <div class="sensor-bar" id="sb-windspeed"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-icon">⏱️</div>
+                    <div class="sensor-label"> Wind Dir.</div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <svg id="compass-svg" width="32" height="32" viewBox="0 0 32 32">
+                            <circle cx="16" cy="16" r="15" fill="var(--surface2)" stroke="var(--border)" stroke-width="1"/>
+                            <polygon id="compass-needle" points="16,4 13,20 16,18 19,20"
+                            fill="var(--accent2)" style="transform-origin:16px 16px; transition:transform 0.8s ease"/>
+                        </svg>
+                        <div class="sensor-value" id="s-winddir">-</div>
+                    </div>
+                    <div class="sensor-unit">degrees</div>
+                    <div class="sensor-bar-wrap">
+                        <div class="sensor-bar" id="sb-winddir"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-icon">⚙️</div>
+                    <div class="sensor-label">Turbine RPM</div>
+                    <div class="sensor-value" id="s-rpm">-</div>
+                    <div class="sensor-unit">rev/min</div>
+                    <div class="sensor-bar-wrap">
+                        <div class="sensor-bar" id="sb-rpm"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-icon">⚡️</div>
+                    <div class="sensor-label">Voltage</div>
+                    <div class="sensor-value" id="s-voltage">-</div>
+                    <div class="sensor-unit">V DC</div>
+                    <div class="sensor-bar-wrap">
+                        <div class="sensor-bar" id="sb-voltage"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-icon">🔋</div>
+                    <div class="sensor-label">Power Out</div>
+                    <div class="sensor-value" id="s-power">-</div>
+                    <div class="sensor-unit">kW</div>
+                    <div class="sensor-bar-wrap">
+                        <div class="sensor-bar" id="sb-power"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-icon">📳</div>
+                    <div class="sensor-label">Vibration</div>
+                    <div class="sensor-value" id="s-vibration">-</div>
+                    <div class="sensor-unit">mm/s</div>
+                    <div class="sensor-bar-wrap">
+                        <div class="sensor-bar" id="sb-vibration"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-icon">🌡️</div>
+                    <div class="sensor-label">Temperature</div>
+                    <div class="sensor-value" id="s-temp">-</div>
+                    <div class="sensor-unit">°C</div>
+                    <div class="sensor-bar-wrap">
+                        <div class="sensor-bar" id="sb-temp"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!--Alarm Logs-->
+
+            <!-- Battery & EV Charging Card -->
+            <div class="card" style="margin-bottom:var(--gap-lg);">
+                <div class="card-header">
+                    <span class="card-title">⚡ 48V Battery Bank — EV Charging Status</span>
+                    <div class="status-pill" id="batteryStatusPill" style="background:var(--surface2);border:1.5px solid var(--border);">
+                        <div class="status-dot" style="background:var(--green);"></div>
+                        <span id="batteryStatusText">Charging</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Battery progress bar -->
+                    <div style="margin-bottom:18px;">
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+                            <span style="font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);">State of Charge</span>
+                            <div style="display:flex;align-items:baseline;gap:10px;">
+                                <span style="font-size:14px;color:var(--text-secondary);" id="batteryKwh">-- kWh</span>
+                                <span style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--text-primary);" id="batteryPct">--%</span>
+                            </div>
+                        </div>
+                        <div style="height:14px;border-radius:99px;background:var(--surface2);overflow:hidden;border:1px solid var(--border);">
+                            <div id="batteryBar" style="height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--accent2));transition:width 0.8s ease;width:0%;"></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--text-muted);">
+                            <span>0%</span>
+                            <span style="color:var(--amber);font-weight:600;">⚠ 20% low</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+                    <!-- Stats grid -->
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;">
+                        <div class="stat-cell">
+                            <div class="stat-label">Voltage</div>
+                            <div class="stat-value" id="batteryVoltage">-- V</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-label">Net Power</div>
+                            <div class="stat-value" id="batteryChargeRate">-- W</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-label" id="batteryETALabel">Est. Full</div>
+                            <div class="stat-value" id="batteryETA">--</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-label">EV Range Added</div>
+                            <div class="stat-value" id="evRange">-- km</div>
+                        </div>
+                    </div>
+                    <!-- Battery info -->
+                    <div style="padding:10px 14px;border-radius:var(--radius-sm);background:var(--surface2);
+                        border-left:3px solid var(--accent2);font-size:12px;color:var(--text-secondary);line-height:1.6;">
+                        💡 Shared 48V battery bank charged by combined turbine output.
+                        Capacity: <strong>420 Ah × 53V = 22.26 kWh</strong> (48V nominal) · EV range: <strong>15 kWh/100 km</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wind Forecast Card -->
+             <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🌬️ Wind Forecast - Next 6hrs · Munster WA</span>
+                    <span style="font-size:12px; color:var(--text-muted)" id="forecastUpdated">--</span>
+                </div>
+                <div class="card-body">
+                    <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap: 8px;" id="forecastGrid">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+             </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Alarm / Event Log</span>
+                    <span style="font-size:12px; color:var(--text-muted)" id="alarmCount">0 events</span>
+                </div>
+                <div class="alarm-scroll">
+                    <table id="alarmTable" class="alarm-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Unit</th>
+                                <th>Event</th>
+                                <th>Type</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alarmBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            </section>
+
+            <!-- ANALYTICS SECTION -->
+
+            <section id="section-analytics" class="tab-section">
+
+                <div class="card" style="margin-bottom: var(--gap-lg);">
+                    <div class="card-header">
+                        <span class="card-title">📊 Session Energy Summary</span>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+                            <div class="a-stat">
+                                <div class="a-stat-label">Energy Today</div>
+                                <div class="a-stat-value" id="sum-todayKwh">-- kWh</div>
+                            </div>
+                            <div class="a-stat">
+                                <div class="a-stat-label">Peak Power</div>
+                                <div class="a-stat-value" id="sum-peakKw">-- kW</div>
+                            </div>
+                            <div class="a-stat">
+                                <div class="a-stat-label">Avg Wind</div>
+                                <div class="a-stat-value" id="sum-avgWind">-- m/s</div>
+                            </div>
+                            <div class="a-stat">
+                                <div class="a-stat-label">EV km Added</div>
+                                <div class="a-stat-value" id="sum-evKm">-- km</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="analytics-grid">
+
+                    <!-- T1 individual chart -->
+                     <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Turbine Alpha — T1 · Power Output</span>
+                            <div class="chart-controls">
+                                <button class="time-btn active" onclick="setAnalyticsRange(5,this)">5min</button>
+                                <button class="time-btn" onclick="setAnalyticsRange(30,this)">30min</button>
+                                <button class="time-btn" onclick="setAnalyticsRange(60,this)">1hr</button>
+                                <button class="time-btn" onclick="setAnalyticsRange(0,this)">All</button>
+                                <div class="zoom-wrap">
+                                    <span>Zoom</span>
+                                    <input type="range" id="analyticsZoom" min="10" max="100" value="100"
+                                        oninput="applyAnalyticsZoom(this.value)"/>
+                                    <span id="analyticsZoomLabel">100%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap">
+                                <canvas id="chartT1"></canvas>
+                            </div>
+                        </div>
+                     </div>
+
+                     <!-- T2 individual chart -->
+                      <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Turbine Beta — T2 · Power Output</span>
+                            <span class="chart-subtitle">Synced with T1 range above</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap">
+                                <canvas id="chartT2"></canvas>
+                            </div>
+                        </div>
+                      </div>
+
+                      <!-- RPM Comparison chart-->
+                       <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">RPM Comparison  - T1 vs T2 </span>
+                            <span class="chart-subtitle">Revolutions per minute · T1 HAWT vs T2 VAWT · synced with T1 range</span>
+                        </div>
+                        <div class="card-body">
+                            <div style="position:relative;height:300px;">
+                                <canvas id="chartEfficiency"></canvas>
+                            </div>
+                        </div>
+                       </div>
+
+                       <!-- Wind Rose -->
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">🧭 Wind Rose - Direction Frequency</span>
+                            </div>
+                            <div class="card-body" style="display:flex;flex-direction:column;align-items:center;padding:16px 0;position:relative;">
+                                <canvas id="windRose" width="320" height="320"></canvas>
+                                <div id="windRoseNotice" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;">
+                                    <div style="font-size:28px;margin-bottom:8px;">🧭</div>
+                                    <div style="font-size:13px;font-weight:600;color:#a8a8b8;">Collecting direction data</div>
+                                    <div style="font-size:11px;color:#a8a8b8;margin-top:4px;">Available after ~2 min of logging</div>
+                                </div>
+                            </div>
+                        </div>
+
+                <!-- Power Curve Visualiser -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Power Curve — T1 &amp; T2</span>
+                        <span class="chart-subtitle">Manufacturer specs · live operating point shown as dot</span>
+                    </div>
+                    <div class="card-body">
+                        <div style="position:relative;height:300px;">
+                            <canvas id="chartPowerCurve"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Battery Charge History -->
+                <div class="card" style="grid-column: 1 / -1;">
+                    <div class="card-header">
+                        <span class="card-title">⚡ Battery Charge Level — 48V Bank</span>
+                        <div style="display:flex;align-items:center;gap:14px;">
+                            <span class="chart-subtitle">State of charge % · estimated EV range · synced with T1 range</span>
+                            <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+                                <span style="color:var(--text-muted);">Battery:</span>
+                                <strong id="ana-battPct" style="color:var(--green);">--%</strong>
+                                <span style="color:var(--border);">|</span>
+                                <span style="color:var(--text-muted);">EV Range:</span>
+                                <strong id="ana-evRange" style="color:var(--accent2);">-- km</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div style="position:relative;height:200px;">
+                            <canvas id="chartBattery"></canvas>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px;">
+                            <div class="a-stat">
+                                <div class="a-stat-label">Battery Capacity</div>
+                                <div class="a-stat-value">22.26 kWh</div>
+                            </div>
+                            <div class="a-stat">
+                                <div class="a-stat-label">Configuration</div>
+                                <div class="a-stat-value">420 Ah × 53V</div>
+                            </div>
+                            <div class="a-stat">
+                                <div class="a-stat-label">EV Consumption</div>
+                                <div class="a-stat-value">15 kWh/100km</div>
+                            </div>
+                            <div class="a-stat">
+                                <div class="a-stat-label">Full Charge → Range</div>
+                                <div class="a-stat-value">~134 km</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3pm-10am Overnight Charging Chart — inside analytics-grid so grid-column: 1 / -1 spans both columns -->
+                <div class="card" style="grid-column: 1 / -1;">
+                    <div class="card-header">
+                        <span class="card-title">⚡ Overnight Charging Window — 3:00 PM to 10:00 AM</span>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <input type="date" id="historyDate" class="setting-input"
+                                style="width:160px;padding:5px 10px;font-size:12px;"/>
+                            <button class="settings-btn btn-primary"
+                                style="padding:6px 14px;font-size:12px;"
+                                onclick="loadHistoricalChart()">Load</button>
+                            <span id="historyStatus" style="font-size:12px;color:var(--text-muted)">
+                                Select a date and click Load
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:flex;gap:6px;margin-bottom:16px;">
+                            <button class="filter-btn active" onclick="switchHistTab('combined',this)">Combined</button>
+                            <button class="filter-btn" onclick="switchHistTab('T1',this)">T1 — HAWT</button>
+                            <button class="filter-btn" onclick="switchHistTab('T2',this)">T2 — VAWT</button>
+                        </div>
+                        <div style="position:relative;height:280px;">
+                            <canvas id="chartHistory"></canvas>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px;">
+                            <div class="a-stat">
+                                <div class="a-stat-label">T1 Energy (window)</div>
+                                <div class="a-stat-value" id="hist-t1energy">-- kWh</div>
+                            </div>
+                            <div class="a-stat">
+                                <div class="a-stat-label">T2 Energy (window)</div>
+                                <div class="a-stat-value" id="hist-t2energy">-- kWh</div>
+                            </div>
+                            <div class="a-stat">
+                                <div class="a-stat-label">Combined Total</div>
+                                <div class="a-stat-value" id="hist-total">-- kWh</div>
+                            </div>
+                            <div class="a-stat">
+                                <div class="a-stat-label">Avg Wind (window)</div>
+                                <div class="a-stat-value" id="hist-avgwind">-- m/s</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </section>
+
+            <!-- ALARMS SECTION -->
+             <section id="section-alarms" class="tab-section">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Full Alarm &amp; Event History</span>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div class="alarm-filters">
+                                <button class="filter-btn active" data-filter="all">All</button>
+                                <button class="filter-btn" data-filter="alarm-fault">Faults</button>
+                                <button class="filter-btn" data-filter="alarm-warn">Warnings</button>
+                                <button class="filter-btn" data-filter="alarm-normal">Normal</button>
+                                <button class="filter-btn" data-filter="alarm-idle">Idle</button>
+                            </div>
+                            <button onclick="clearAllAlarms()"
+                                style="padding:5px 14px;border-radius:99px;border:1.5px solid var(--border);
+                                background:transparent;font-family:'DM Sans',sans-serif;font-size:11px;
+                                font-weight:600;color:var(--text-muted);cursor:pointer;transition:all 0.15s;"
+                                onmouseover="this.style.background='var(--red-soft)';this.style.color='var(--red)';this.style.borderColor='var(--red)'"
+                                onmouseout="this.style.background='transparent';this.style.color='var(--text-muted)';this.style.borderColor='var(--border)'">
+                                🗑 Clear All
+                            </button>
+                        </div>
+                    </div>
+                    <div class="alarm-scroll-full">
+                        <table id="alarmTableFull" class="alarm-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Unit</th>
+                                    <th>Event</th>
+                                    <th>Type</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alarmBodyFull"></tbody>
+                        </table>
+                    </div>
+                </div>
+             </section>
+
+     <!-- SETTINGS SECTION -->
+              <section id="section-settings" class="tab-section">
+            <div class="settings-grid">
+ 
+                <!-- ESP32 Connection -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">ESP-32 Data Logger</span>
+                        <div class="status-pill standby" id="esp32Pill">
+                            <div class="status-dot"></div>
+                            <span id="esp32Status">NOT CONNECTED</span>
+                        </div>
+                    </div>
+                    <div class="card-body settings-form">
+                        <div class="setting-row">
+                            <label class="setting-label">WiFi SSID</label>
+                            <input class="setting-input" id="wifiSSID" type="text" value="GridlessEVs-Lab"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">ESP32 IP Address</label>
+                            <input class="setting-input" id="esp32IP" type="text" value="192.168.4.1"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Data Port</label>
+                            <input class="setting-input" id="esp32Port" type="text" value="8080"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Shunt</label>
+                            <input class="setting-input" type="text" value="Victron 500A / 50mV ±0.4%" readonly style="opacity:0.7"/>
+                        </div>
+                        <button class="settings-btn btn-primary" onclick="testESP32Connection()">Test Connection</button>
+                    </div>
+                </div>
+ 
+                <!-- Polling & Logging -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Polling & Data Logging</span>
+                    </div>
+                    <div class="card-body settings-form">
+                        <div class="setting-row">
+                            <label class="setting-label">Poll Interval</label>
+                            <select class="setting-input" id="pollInterval">
+                                <option value="1000">1 second</option>
+                                <option value="2000" selected>2 seconds</option>
+                                <option value="5000">5 seconds</option>
+                            </select>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Real Wind Source</label>
+                            <input class="setting-input" type="text" value="Open-Meteo · Munster WA" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Coordinates</label>
+                            <input class="setting-input" type="text" value="-32.13°, 115.78° (Munster)" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Download Log</label>
+                            <a href="http://localhost:3000/log" class="settings-btn btn-secondary" download>⬇ Download CSV</a>
+                        </div>
+                    </div>
+                </div>
+ 
+                <!-- Alarm Thresholds -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Alarm Thresholds</span>
+                    </div>
+                    <div class="card-body settings-form">
+                        <div class="setting-row">
+                            <label class="setting-label">High Wind Warning (m/s)</label>
+                            <input class="setting-input" id="thresh-wind" type="number" value="15" min="5" max="19"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">High Temperature (°C)</label>
+                            <input class="setting-input" id="thresh-temp" type="number" value="55" min="30" max="80"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Low Battery (%)</label>
+                            <input class="setting-input" id="thresh-battery" type="number" value="20" min="5" max="50"/>
+                        </div>
+
+                        <div class="settings-form" style="margin-top: 16px;">
+                            <span class="card-title" style="font-size: 13px;">Battery & EV</span>
+                            <label class="setting-label"> Battery Capacity (kWh)</label>
+                            <input class="setting-input" id="setting-battKwh" type="number" value="22.26" step="0.1"/>
+                            <label class="setting-label">EV Consumption (kWh/km)</label>
+                            <input class="setting-input" id="setting-evConsumption" type="number" value="0.15" step="0.01"/>
+                            <button class="settings-btn btn-primary" onclick="saveBatterySettings()" style="margin-top: 8px;">Save</button>
+                        </div>
+
+
+                        <div class="setting-row">
+                            <label class="setting-label">Over-voltage Cutoff (V)</label>
+                            <input class="setting-input" type="number" value="57.2" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Over-voltage Restore (V)</label>
+                            <input class="setting-input" type="number" value="53.2" readonly style="opacity:0.7"/>
+                        </div>
+                        <button class="settings-btn btn-primary" onclick="saveThresholds()">Save Thresholds</button>
+                    </div>
+                </div>
+ 
+                <!-- T1 Specs -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">T1 — Nature Power HAWT Specs</span>
+                    </div>
+                    <div class="card-body settings-form">
+                        <div class="setting-row">
+                            <label class="setting-label">Type</label>
+                            <input class="setting-input" type="text" value="Horizontal Axis Up-wind" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Rated Power</label>
+                            <input class="setting-input" type="text" value="1 kW @ 12.5 m/s" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Max Power</label>
+                            <input class="setting-input" type="text" value="2 kW @ 20 m/s" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Cut-in / Cut-out</label>
+                            <input class="setting-input" type="text" value="3 m/s / 20 m/s" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Controller</label>
+                            <input class="setting-input" type="text" value="Built-in MPPT" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Manufacturer</label>
+                            <input class="setting-input" type="text" value="Nature Power — Item #4552" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Braking</label>
+                            <input class="setting-input" type="text" value="Regenerative electromagnetic" readonly style="opacity:0.7"/>
+                        </div>
+                    </div>
+                </div>
+ 
+                <!-- T2 Specs -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">T2 — Vertical Axis VAWT Specs</span>
+                    </div>
+                    <div class="card-body settings-form">
+                        <div class="setting-row">
+                            <label class="setting-label">Type</label>
+                            <input class="setting-input" type="text" value="Vertical Axis Wind Turbine" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Rated Power</label>
+                            <input class="setting-input" type="text" value="2 kW @ 10 m/s" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Max Safe Wind</label>
+                            <input class="setting-input" type="text" value="40 m/s" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Cut-in / Rated</label>
+                            <input class="setting-input" type="text" value="3 m/s / 10 m/s" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Controller</label>
+                            <input class="setting-input" type="text" value="Meteor MPPT (external)" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Generator</label>
+                            <input class="setting-input" type="text" value="3-phase PM synchronous · IP54" readonly style="opacity:0.7"/>
+                        </div>
+                    </div>
+                </div>
+ 
+                <!-- System Info -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">System Information</span>
+                    </div>
+                    <div class="card-body settings-form">
+                        <div class="setting-row">
+                            <label class="setting-label">Client</label>
+                            <input class="setting-input" type="text" value="GridlessEVs" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Site</label>
+                            <input class="setting-input" type="text" value="South Metro TAFE, Munster WA" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">System Voltage</label>
+                            <input class="setting-input" type="text" value="48V DC Off-grid" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Surge Protection</label>
+                            <input class="setting-input" type="text" value="Erico SPD Type II · 30kA" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">DC Isolator</label>
+                            <input class="setting-input" type="text" value="Schneider 63A 2-pole rotary" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Mast Height</label>
+                            <input class="setting-input" type="text" value="8m tilt-up (×2)" readonly style="opacity:0.7"/>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Installed By</label>
+                            <input class="setting-input" type="text" value="Blue Horizon Electrical Engineering" readonly style="opacity:0.7"/>
+                        </div>
+                    </div>
+                </div>
+ 
+            </div>
+        </section>
+        </div> 
+        <!--end of page--> 
+
+
+        <script>
+            // clock //
+
+            function updateClock() {
+                const now = new Date(); // Gets the current date & time 
+
+                // time-display = 24hr-format
+                document.getElementById('clock').textContent = now.toLocaleTimeString('en-AU', { hour12: false });
+
+                // Date display below time 
+                document.getElementById('clockDate').textContent = now.toLocaleDateString('en-AU', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+            }
+
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            /* Tab System */
+            function switchTab(tabName) {
+                document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+                document.getElementById(`section-${tabName}`).classList.add('active');
+                document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+                sessionStorage.setItem('activeTab', tabName);
+            }
+
+            function initTabs() {
+                const saved = sessionStorage.getItem('activeTab') || 'dashboard';
+                switchTab(saved);
+
+                document.querySelectorAll('.nav-tab').forEach(btn => {
+                    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+                });
+            }
+            initTabs();
+
+            /* Analytics Charts */
+
+            const ctxT1 = document.getElementById('chartT1').getContext('2d');
+            const ctxT2 = document.getElementById('chartT2').getContext('2d');
+            const ctxEff = document.getElementById('chartEfficiency').getContext('2d');
+
+            /* persistent data history — never wiped, capped at 4hrs */
+            const dataHistory = [];
+            const MAX_HISTORY = 7200;  /* 4 hours at 2s polling */
+
+            (async function seedHistory() {
+                try {
+                    const res = await fetch('http://localhost:3000/history');
+                    const data = await res.json();
+                    const points = [...(data.T1 || [])];
+                    points.forEach(p => {
+                        dataHistory.push({
+                            ts: new Date(p.time).getTime(),
+                            timeLabel: new Date(p.time).toLocaleTimeString('en-AU', { hour12: false }),
+                            t1power: p.power,
+                            t2power: 0,
+                            simWind: p.windSpeed,
+                            realWind: null,
+                            battery: p.battery,
+                            voltage: p.voltage,
+                            t1rpm: p.rpm,
+                            t2rpm: 0,
+                            windDir: p.windDir || 0,
+                        });
+                    });
+                    (data.T2 || []).forEach(p => {
+                        const match = dataHistory.find(d => d.ts === new Date(p.time).getTime());
+                        if (match) { match.t2power = p.power; match.t2rpm = p.rpm; }
+                    });
+                    dataHistory.sort((a,b) => a.ts - b.ts);
+                    redrawDashChart();
+                    redrawAnalyticsCharts();
+                    drawWindRose();
+                } catch(e) { /* server not ready yet */ }
+            })();
+
+            let dashRangeMin      = 2;
+            let analyticsRangeMin = 5;
+            let dashZoomPct       = 100;
+            let analyticsZoomPct  = 100;
+            let fetchFailCount = 0;
+
+            function getFilteredHistory(rangeMin, zoomPct) {
+                let data = dataHistory.slice();
+                if (rangeMin > 0) {
+                    const cutoff = Date.now() - rangeMin * 60 * 1000;
+                    data = data.filter(d => d.ts >= cutoff);
+                }
+                if (zoomPct < 100 && data.length > 0) {
+                    const keep = Math.max(2, Math.floor(data.length * zoomPct / 100));
+                    data = data.slice(data.length - keep);
+                }
+                return data;
+            }
+
+            function downsample(data, maxPts) {
+                if (data.length <= maxPts) return data;
+                const step = Math.ceil(data.length / maxPts);
+                return data.filter((_, i) => i % step === 0);
+            }
+
+            /* shared chart factory */
+            function makeLineChart(ctx, label, color, unit) {
+                return new Chart(ctx, {
+                    type: 'line',
+                    data: { labels: [], datasets: [{ label, data: [],
+                        borderColor: color,
+                        backgroundColor: color.replace(')', ',0.10)').replace('rgb', 'rgba'),
+                        borderWidth: 2.5, tension: 0.35,
+                        pointRadius: 3, pointHoverRadius: 6,
+                        pointBackgroundColor: color, fill: true
+                    }]},
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        animation: { duration: 400, easing: 'easeInOutQuart' },
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { labels: { color: '#6b6b80', font: { family: 'DM Sans', size: 12 } } },
+                            tooltip: { callbacks: { label: (item) =>
+                                ' ' + item.dataset.label + ': ' + item.parsed.y.toFixed(3) + ' ' + unit
+                            }}
+                        },
+                        scales: {
+                            x: { ticks: { color: '#a8a8b8', font: { family: 'DM Sans', size: 11 }, maxTicksLimit: 8, maxRotation: 0 }, grid: { color: 'rgba(0,0,0,0.04)' } },
+                            y: { beginAtZero: true, ticks: { color: '#a8a8b8', font: { family: 'DM Sans', size: 11 }, maxTicksLimit: 6 }, grid: { color: 'rgba(0,0,0,0.04)' } }
+                        }
+                    }
+                });
+            }
+
+            const chartT1  = makeLineChart(ctxT1,  'T1 Power',   'rgb(44,73,166)',  'kW');
+            const chartT2  = makeLineChart(ctxT2,  'T2 Power',   'rgb(46,204,143)', 'kW');
+            /* System health chart — Battery %, Voltage, RPM on dual axes */
+            const chartEff = new Chart(ctxEff, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        { label: 'T1 RPM', data: [], borderColor: 'rgb(44,73,166)', backgroundColor: 'rgba(44,73,166,0.10)', borderWidth: 2.5, tension: 0.35, pointRadius: 2, fill: true },
+                        { label: 'T2 RPM', data:[], borderColor: 'rgb(46,204,143)', backgroundColor: 'rgba(46,204,143,0.08)', borderWidth: 2.5, tension: 0.35, pointRadius: 2, fill: false }
+                ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    animation: { duration: 400, easing: 'easeInOutQuart' },
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { labels: { color: '#6b6b80', font: { family: 'DM Sans', size: 12 } } },
+                        tooltip: { callbacks: { label: (i) =>
+                            ' ' + i.dataset.label + ': ' + i.parsed.y.toFixed(1)
+                        }}
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#a8a8b8', font: { family: 'DM Sans', size: 11 }, maxTicksLimit: 8, maxRotation: 0 },
+                            grid: { color: 'rgba(0,0,0,0.04)' }
+                        },
+                        yLeft: {
+                            type: 'linear', position: 'left', beginAtZero: true,
+                            title: { display: true, text: 'RPM', color: '#6b6b80', font: { family: 'DM Sans', size: 11 } },
+                            ticks: { color: '#a8a8b8', font: { family: 'DM Sans', size: 11 }, maxTicksLimit: 6 },
+                            grid: { color: 'rgba(0,0,0,0.04)' }
+                        }
+                    }
+                }
+            });
+
+            function redrawAnalyticsCharts() {
+                const maxPts = analyticsRangeMin <= 5 ? 60 : analyticsRangeMin <= 30 ? 200 : analyticsRangeMin <= 60 ? 400 : 600;
+                const pts    = downsample(getFilteredHistory(analyticsRangeMin, analyticsZoomPct), maxPts);
+                const labels = pts.map(d => d.timeLabel);
+                [[chartT1, 't1power'], [chartT2, 't2power']].forEach(([ch, key]) => {
+                    ch.data.labels           = labels;
+                    ch.data.datasets[0].data = pts.map(d => d[key]);
+                    ch.update('none');
+                });
+                /* System health chart — Battery, Voltage, RPM */
+                chartEff.data.labels           = labels;
+                chartEff.data.datasets[0].data = pts.map(d => d.t1rpm || 0);
+                chartEff.data.datasets[1].data = pts.map(d => d.t2rpm || 0);
+                chartEff.update('none');
+
+                /* battery chart */
+                redrawBatteryChart();
+            }
+
+            function drawWindRose() {
+                const canvas = document.getElementById('windRose');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const cx = 160, cy = 160, maxR = 130;
+                ctx.clearRect(0, 0, 320, 320);
+                const dirs = new Array(16).fill(0);
+                let validPoints = 0;
+                dataHistory.forEach(d => {
+                    if (d.windDir !== undefined && d.windDir !== 0) {
+                        const i = Math.round(d.windDir / 22.5) % 16;
+                        dirs[i]++;
+                        validPoints++;
+                    }
+                });
+
+                const notice = document.getElementById('windRoseNotice');
+                if (validPoints < 50) {
+                    if (notice) notice.style.display = 'block';
+                    return;
+                }
+                if (notice) notice.style.display = 'none';
+
+                const maxCount = Math.max(...dirs, 1);
+
+                // rings
+                [0.25, 0.5, 0.75, 1].forEach(r => {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, maxR * r, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(100,100,130,0.2)';
+                    ctx.stroke();
+                });
+
+                // segments
+                const labels = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+                dirs.forEach((count, i) => {
+                    const angle = (i * 22.5 - 90) * Math.PI / 180;
+                    const r = (count / maxCount) * maxR;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, r, angle - Math.PI/16, angle + Math.PI/16);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(44,73,166,0.6)';
+                    ctx.fill();
+
+                    // label
+                    const lx = cx + (maxR + 14) * Math.cos(angle);
+                    const ly = cy + (maxR + 14) * Math.sin(angle);
+                    ctx.fillStyle = '#a8a8b8';
+                    ctx.font = '9px DM Sans';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(labels[i], lx, ly);
+                });
+            }
+
+            function redrawDashChart() {
+                const maxPts = dashRangeMin <= 2 ? 60 : dashRangeMin <= 10 ? 150 : dashRangeMin <= 30 ? 300 : 600;
+                const pts = downsample(getFilteredHistory(dashRangeMin, dashZoomPct), maxPts);
+                liveChart.data.labels           = pts.map(d => d.timeLabel);
+                liveChart.data.datasets[0].data = pts.map(d => d.t1power);
+                liveChart.data.datasets[1].data = pts.map(d => d.t2power);
+                liveChart.data.datasets[2].data = pts.map(d => d.simWind);
+                if (liveChart.data.datasets[3])
+                    liveChart.data.datasets[3].data = pts.map(d => d.realWind || null);
+                liveChart.update('none');
+            }
+
+            function setDashRange(minutes, btn) {
+                dashRangeMin = minutes;
+                document.querySelectorAll('#section-dashboard .time-btn').forEach(b => b.classList.remove('active'));
+                if (btn) btn.classList.add('active');
+                redrawDashChart();
+            }
+
+            function setAnalyticsRange(minutes, btn) {
+                analyticsRangeMin = minutes;
+                document.querySelectorAll('#section-analytics .time-btn').forEach(b => b.classList.remove('active'));
+                if (btn) btn.classList.add('active');
+                redrawAnalyticsCharts();
+            }
+
+            function applyDashZoom(val) {
+                dashZoomPct = parseInt(val);
+                const lbl = document.getElementById('dashZoomLabel');
+                if (lbl) lbl.textContent = val + '%';
+                redrawDashChart();
+            }
+
+            function applyAnalyticsZoom(val) {
+                analyticsZoomPct = parseInt(val);
+                const lbl = document.getElementById('analyticsZoomLabel');
+                if (lbl) lbl.textContent = val + '%';
+                redrawAnalyticsCharts();
+            }
+
+            let sessionWindTotal = 0, sessionWindCount = 0;
+            let t1PeakPower = 0, t2PeakPower = 0, totalEnergyKWh = 0;
+
+            const lastValues = { t1: 0, t2: 0, wind: 0 };
+            function trendArrow(current, last) {
+                if (current > last + 0.001) return ' ↑';
+                if (current < last - 0.001) return ' ↓';
+                return ' →';
+            }
+
+            function updateAnalytics(data) {
+                const avgEff  = (data.T1.efficiency + data.T2.efficiency) / 2;
+                const avgWind = (data.T1.windSpeed  + data.T2.windSpeed)  / 2;
+                const sumKwh = document.getElementById('sum-todayKwh');
+                const sumPeak = document.getElementById('sum-peakKw');
+                const sumWind = document.getElementById('sum-avgWind');
+                const sumEv = document.getElementById('sum-evKm');
+                if (sumKwh) sumKwh.textContent = totalEnergyKWh.toFixed(3) + ' kWh';
+                if (sumPeak) sumPeak.textContent = Math.max(t1PeakPower, t2PeakPower).toFixed(3) + ' kW';
+                if (sumWind) sumWind.textContent = (sessionWindCount > 0 ? (sessionWindTotal / sessionWindCount) : 0).toFixed(1) + ' m/s';
+                if (sumEv) sumEv.textContent = (totalEnergyKWh / batterySettings.evKwhPerKm).toFixed(0) + ' km';
+
+                /* push to persistent history every poll */
+                dataHistory.push({
+                    ts:         Date.now(),
+                    timeLabel:  new Date().toLocaleTimeString('en-AU', { hour12: false }),
+                    t1power:    parseFloat(data.T1.power.toFixed(3)),
+                    t2power:    parseFloat(data.T2.power.toFixed(3)),
+                    efficiency: parseFloat(avgEff.toFixed(1)),
+                    simWind:    parseFloat(avgWind.toFixed(2)),
+                    realWind:   data.system.realWindSpeed || null,
+                    /* system health fields */
+                    battery:    parseFloat(data.system.avgBattery.toFixed(1)),
+                    voltage:    parseFloat(((data.T1.voltage + data.T2.voltage) / 2).toFixed(2)),
+                    rpm:        parseFloat(((data.T1.rpm + data.T2.rpm) / 2).toFixed(0)),
+                    t1rpm:      parseFloat(data.T1.rpm.toFixed(0)),
+                    t2rpm:      parseFloat(data.T2.rpm.toFixed(0)),
+                });
+                if (dataHistory.length > MAX_HISTORY) dataHistory.shift();
+
+                /* redraw both chart groups from history */
+                redrawDashChart();
+                redrawAnalyticsCharts();
+
+                /* session summary */
+                if (data.T1.power > t1PeakPower) t1PeakPower = data.T1.power;
+                if (data.T2.power > t2PeakPower) t2PeakPower = data.T2.power;
+                sessionWindTotal += avgWind;
+                sessionWindCount++;
+                totalEnergyKWh += (data.T1.power + data.T2.power) * (2 / 3600);
+
+                const elEnergy = document.getElementById('a-totalEnergy');
+                const elT1f    = document.getElementById('a-t1faults');
+                const elT2f    = document.getElementById('a-t2faults');
+                if (elEnergy) elEnergy.textContent = totalEnergyKWh.toFixed(4) + ' kWh';
+                if (elT1f)    elT1f.textContent    = data.T1.faultCount ?? 0;
+                if (elT2f)    elT2f.textContent    = data.T2.faultCount ?? 0;
+            }
+
+            function toggleDark() {
+                document.body.classList.toggle('dark');
+                document.getElementById('darkBtn').textContent =
+                document.body.classList.contains('dark') ? '☀️' : '🌙';
+                localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+            }
+
+            /* auto dark mode after 6pm till 7am */
+            (function () {
+                const saved = localStorage.getItem('darkMode');
+                const h = new Date().getHours();
+                const shouldBeDark = saved !== null ? saved === 'true' : (h >= 18 || h < 7);
+                if (shouldBeDark) toggleDark();
+            })();
+
+
+            /* Alarm Filter */
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const filter = btn.dataset.filter;
+                    document.querySelectorAll('#alarmBodyFull tr').forEach(row => {
+                        if (filter === 'all' || row.className === filter) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            });
+
+            /* Settings Function */
+
+            let thresholds = {
+                wind: 13,
+                temp: 55,
+                battery: 20
+            };
+
+            let batterySettings = { capacityKwh: 22.26, evKwhPerKm: 0.15 };
+
+            function saveBatterySettings() {
+                batterySettings.capacityKwh = parseFloat(document.getElementById('setting-battKwh').value) || 22.26;
+                batterySettings.evKwhPerKm = parseFloat(document.getElementById('setting-evConsumption').value) || 0.15;
+                addAlarm('SYS', `Battery settings updated - ${batterySettings.capacityKwh} kWh, ${batterySettings.evKwhPerKm} kWh/km`, 'alarm-normal');
+            }
+
+            function saveThresholds() {
+                thresholds.wind = parseFloat(document.getElementById('thresh-wind').value);
+                thresholds.temp = parseFloat(document.getElementById('thresh-temp').value);
+                thresholds.battery = parseFloat(document.getElementById('thresh-battery').value);
+                addAlarm('SYS', `Thresholds updated - wind:${thresholds.wind} temp:${thresholds.temp} bat:${thresholds.battery}`, 'alarm-normal');
+                alert('Thresholds saved!');
+            }
+
+            function testESP32Connection() {
+                const ip = document.getElementById('esp32IP').value;
+                const port = document.getElementById('esp32Port').value;
+                const pill = document.getElementById('esp32Pill');
+                const text = document.getElementById('esp32Status');
+
+                text.textContent = 'TESTING...';
+
+                /* Try to reach the ESP32 - will fail as only simulating */
+                fetch(`http://${ip}:${port}/ping`)
+                .then(() => {
+                    pill.classList.remove('standby', 'fault');
+                    pill.classList.add('online');
+                    text.textContent = 'CONNECTED';
+                    addAlarm('SYS', `ESP32 not found at ${ip}:${port} - running in simulation mode`, 'alarm-idle');
+                });
+            }
+
+            // Placeholder for Buttons
+
+            async function sendCmd(id, cmd) {
+                try {
+                    const url = `http://localhost:3000/${cmd}/${id}`;
+                    await fetch(url, {method: 'POST'});
+
+                    addAlarm(id, `${cmd.toUpperCase()} command sent`, 'alarm-normal');
+                } catch (err) {
+                    addAlarm(id, `${cmd.toUpperCase()} failed - server unreachable`, 'alarm-fault');
+                }
+            }
+
+            /* Alarm State Tracker */
+
+            const alarmState = {
+                T1: { highWind: false, lowBat: false, highTemp: false, lastStatus: ''},
+                T2: { highWind: false, lowBat: false, highTemp: false, lastStatus: ''},
+                lowBattery: false
+            };
+
+            /* Total alarm count for the counter in the header */
+            let alarmCount = 0;
+
+            /* Alarm row */
+            /* request notification permission on first load */
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+
+            function pushNotify(title, body) {
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification(title, { body, icon: '/favicon.ico' });
+                }
+            }
+
+            function addAlarm(turbineid, message, type) {
+                const tbody     = document.getElementById('alarmBody');
+                const tbodyFull = document.getElementById('alarmBodyFull');
+
+                /* full date + time for readability */
+                const now   = new Date();
+                const stamp = now.toLocaleDateString('en-AU', { day: '2-digit', month: 'short' })
+                            + ' · '
+                            + now.toLocaleTimeString('en-AU', { hour12: false });
+
+                /* coloured badge per alarm type */
+                const badges = {
+                    'alarm-normal': ['badge-normal', '✔ Normal'],
+                    'alarm-warn':   ['badge-warn',   '⚠ Warning'],
+                    'alarm-fault':  ['badge-fault',  '✖ Fault'],
+                    'alarm-idle':   ['badge-idle',   '— Idle'],
+                };
+                const [cls, label] = badges[type] || ['badge-idle', type];
+
+                function makeRow() {
+                    const r = document.createElement('tr');
+                    r.className = type;
+                    r.innerHTML = '<td class="alarm-time">' + stamp + '</td>'
+                                + '<td class="alarm-unit">' + turbineid + '</td>'
+                                + '<td class="alarm-msg">'  + message   + '</td>'
+                                + '<td><span class="alarm-badge ' + cls + '">' + label + '</span></td>';
+                    return r;
+                }
+
+                tbody.insertBefore(makeRow(), tbody.firstChild);
+                if (tbody.rows.length > 50) tbody.deleteRow(tbody.rows.length - 1);
+
+                if (tbodyFull) {
+                    tbodyFull.insertBefore(makeRow(), tbodyFull.firstChild);
+                    if (tbodyFull.rows.length > 200) tbodyFull.deleteRow(tbodyFull.rows.length - 1);
+                }
+
+                alarmCount++;
+                document.getElementById('alarmCount').textContent = alarmCount + ' events';
+            }
+
+        /* CHECK ALARMS FOR ONE TURBINE 
+        Runs every fetch cycle for both T1 and T2.
+        Compares current data against thresholds and
+        only logs a new alarm when the STATE CHANGES - 
+        not every second. */
+        Notification.requestPermission();
+        function notifyFault(id) {
+            if (Notification.permission === 'granted') {
+                new Notification('⚡ Blue Horizon FAULT', {
+                    body: `Turbine ${id} has faulted — check system immediately`,
+                    icon: 'Logo.png'
+                });
+            }
+        }
+
+        function checkAlarms(id, d) {
+            const s = alarmState[id];
+
+            if (d.status !== s.lastStatus) {
+                if (d.status === 'RUNNING')
+                   addAlarm(id, 'System started', 'alarm-normal');
+                else if (d.status === 'STOPPED')
+                   addAlarm(id, 'System stopped', 'alarm-idle');
+                else if (d.status === 'FAULT')
+                   addAlarm(id, 'FAULT DETECTED', 'alarm-fault');
+                pushNotify('⚠️ Wind Turbine Fault', `${id} has trigerred a fault`);
+                notifyFault(id);  annotateChartFault(id);
+                s.lastStatus = d.status;
+            }
+
+            /* High wind warning - triggers above 13 m/s, clears below */
+            if (d.windSpeed > thresholds.wind && !s.highWind) {
+                addAlarm(id, `High wind - ${d.windSpeed} m/s`, 'alarm-warn');
+                pushNotify('🌬️ High Wind Warning', `${id}: ${d.windSpeed} m/s`);
+                s.highWind = true;
+            }
+            if (d.windSpeed <= thresholds.wind && s.highWind) {
+                addAlarm(id, 'Wind returned to normal', 'alarm-normal');
+                s.highWind = false;
+            }
+
+            /* High temperature warning - Triggers above 55°C */
+            if (d.temperature > thresholds.temp && !s.highTemp) {
+                addAlarm(id, `High temp - ${d.temperature}°C`, 'alarm-warn');
+                pushNotify('🌡️ High Temperature Warning', `${id}: ${d.temperature}°C`);
+                s.highTemp = true;
+            }
+            if (d.temperature <= thresholds.temp && s.highTemp) {
+                addAlarm(id, 'Temperature returned to normal', 'alarm-normal');
+                s.highTemp = false;
+            }
+
+        }
+
+        /* Update Status Pill */
+        function updateStatusPill(pillId, textId, status) {
+            const pill = document.getElementById(pillId);
+            const text = document.getElementById(textId);
+            if (!pill || !text) return;
+
+            pill.classList.remove('online', 'standby', 'fault');
+
+            if (status === 'RUNNING') {
+                pill.classList.add('online');
+                text.textContent = 'RUNNING';
+            } else if (status === 'FAULT') {
+                pill.classList.add('fault');
+                text.textContent = 'FAULT';
+            } else {
+                pill.classList.add('standby');
+                text.textContent = 'STOPPED';
+            }
+        }
+
+        /* Update Sensor Bar */
+        function updateSensorBar(barId, value, max) {
+            const bar = document.getElementById(barId);
+            if (!bar) return;
+            const pct = Math.min(100, Math.max(0, (value / max) * 100));
+            bar.style.width = pct + '%';
+
+            if (pct > 80) {
+                bar.style.background = 'var(--red)';
+            } else if (pct > 60) {
+                bar.style.background = 'var(--amber)';
+            } else {
+                bar.style.background = 'var(--accent2)';
+            }
+        }
+
+        /* Text Helper */
+        function setText(id, value) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = value;
+        }
+
+        Notification.requestPermission();
+        function notifyFault(id) {
+            if (Notification.permission === 'granted') {
+                new Notification('⚡ Blue Horizon Fault', {
+                    body: `Turbine ${id} has faulted - check system immediately`,
+                    icon: 'Logo.png'
+                });
+            }
+        }
+
+        /* FETCH DATA - Main function
+           Runs every 2 seconds  and gets 
+           data from the backend and updates
+           the whole dashboard.
+        */
+       async function processData(data) {
+        try {
+
+            /* --- T1 Panel --- */
+            setText('wind-T1',    data.T1.windSpeed.toFixed(1));
+            setText('power-T1', (data.T1.power < 0.01 && data.T1.power > 0
+                ? data.T1.power.toFixed(4)
+                : data.T1.power.toFixed(3)) + trendArrow(data.T1.power, lastValues.t1));
+            lastValues.t1 = data.T1.power;
+            setText('rpm-T1',     data.T1.rpm.toFixed(0));
+            setText('eff-T1',     data.T1.efficiency ? data.T1.efficiency.toFixed(0) : '-');
+            setText('runtime-T1', data.T1.uptime ? (data.T1.uptime / 3600).toFixed(1) : '0');
+            setText('faults-T1',  data.T1.faultCount ?? 0);
+
+            /* --- T2 Panel --- */
+            setText('wind-T2',    data.T2.windSpeed.toFixed(1));
+            setText('power-T2', (data.T2.power < 0.01 && data.T2.power > 0
+                ? data.T2.power.toFixed(4)
+                : data.T2.power.toFixed(3)) + trendArrow(data.T2.power, lastValues.t2));
+            lastValues.t2 = data.T2.power;
+            setText('rpm-T2',     data.T2.rpm.toFixed(0));
+            setText('eff-T2',     data.T2.efficiency ? data.T2.efficiency.toFixed(0) : '-');
+            setText('runtime-T2', data.T2.uptime ? (data.T2.uptime / 3600).toFixed(1) : '0');
+            setText('faults-T2',  data.T2.faultCount ?? 0);
+
+            /* ramp indicators */
+            const t1RampEl = document.getElementById('ramp-T1');
+            if (t1RampEl) t1RampEl.style.display = (data.T1.status === 'RUNNING' && data.T1.rampTicks < 15) ? 'inline' : 'none';
+            const t2RampEl = document.getElementById('ramp-T2');
+            if (t2RampEl) t2RampEl.style.display = (data.T2.status === 'RUNNING' && data.T2.rampTicks < 15) ? 'inline' : 'none';
+
+            /* status pills on each turbine panel */
+            updateStatusPill('pill-T1', 'statusText-T1', data.T1.status);
+            updateStatusPill('pill-T2', 'statusText-T2', data.T2.status);
+
+            /* --- System status pill in header */
+            const anyFault = data.T1.status === 'FAULT' || data.T2.status === 'FAULT';
+            const anyRunning = data.T1.status === 'RUNNING' || data.T2.status === 'RUNNING';
+            if (anyFault)        updateStatusPill('sysPill', 'sysStatusText', 'FAULT');
+            else if (anyRunning) updateStatusPill('sysPill', 'sysStatusText', 'RUNNING');
+            else                 updateStatusPill('sysPill', 'sysStatusText', 'STOPPED');
+
+            const banner = document.getElementById('faultBanner');
+            if (anyFault) banner.classList.add('show');
+            else          banner.classList.remove('show');
+
+            /* update real wind display in header */
+            if (data.system && data.system.realWindSpeed !== undefined) {
+                const rwEl = document.getElementById('realWindDisplay');
+                const rlEl = document.getElementById('realWindLabel');
+                if (rwEl) rwEl.textContent = data.system.realWindSpeed.toFixed(1) + ' m/s';
+                if (rlEl) {
+                    const fetchTime = data.system.lastWindFetch
+                    ? new Date(data.system.lastWindFetch).toLocaleTimeString('en-AU', {hour12:false})
+                    : 'Live';
+                    rlEl.textContent = 'Munster WA · ' + fetchTime;
+                }
+            }
+
+            /* sensor cards (averaged across both turbines) */
+            const avgWind = ((data.T1.windSpeed + data.T2.windSpeed) / 2);
+            const avgRpm = ((data.T1.rpm + data.T2.rpm) / 2);
+            const avgTemp = ((data.T1.temperature + data.T2.temperature) / 2);
+            const avgVolt = ((data.T1.voltage + data.T2.voltage) / 2);
+            const totalPow = data.T1.power + data.T2.power;
+
+            setText('s-windspeed',  avgWind.toFixed(1));
+            setText('s-winddir',    data.T1.windDirection ?? '-');
+            
+            const needle = document.getElementById('compass-needle');
+            if (needle) needle.style.transform = `rotate(${data.T1.windDirection ?? 0}deg)`;
+
+            setText('s-rpm',        avgRpm.toFixed(0));
+            setText('s-voltage',    avgVolt.toFixed(1));
+            setText('s-power',      totalPow.toFixed(3));
+            setText('s-vibration',  data.T1.vibration ? data.T1.vibration.toFixed(2) : '-');
+            setText('s-temp',       avgTemp.toFixed(1));
+
+            /* Sensor progress bars */
+            updateSensorBar('sb-windspeed',    avgWind, 18);
+            updateSensorBar('sb-winddir',      data.T1.windDirection ?? 0, 360);
+            updateSensorBar('sb-rpm',          avgRpm,  200);
+            updateSensorBar('sb-voltage',      avgVolt,  60);
+            updateSensorBar('sb-power',        totalPow, 4.0);
+            updateSensorBar('sb-vibration',    data.T1.vibration ?? 0, 10);
+            updateSensorBar('sb-temp',         avgTemp,  80);
+
+            /* update real vs sim wind comparison in chart header */
+            const dashReal = document.getElementById('dashRealWind');
+            const dashSim  = document.getElementById('dashSimWind');
+            if (dashReal && data.system.realWindSpeed !== undefined)
+                dashReal.textContent = data.system.realWindSpeed.toFixed(1) + ' m/s';
+            if (dashSim)
+                dashSim.textContent = avgWind.toFixed(1) + ' m/s';
+
+            /* Turbine Spin Animation */
+            updateTurbineSpin('T1', data.T1.windSpeed, data.T1.status);
+            updateTurbineSpin('T2', data.T2.windSpeed, data.T2.status);
+
+            /* Alarm Checks */
+            checkAlarms('T1', data.T1);
+            checkAlarms('T2', data.T2);
+
+            /* Low battery warning — needs data.system so lives here */
+            const batt = data.system.avgBattery;
+            if (batt < thresholds.battery && !alarmState.lowBattery) {
+                addAlarm('SYS', `Low battery - ${batt.toFixed(1)}%`, 'alarm-warn');
+                pushNotify('🔋 Low Battery', `Battery at ${batt.toFixed(1)}%`);
+                alarmState.lowBattery = true;
+            }
+            if (batt >= thresholds.battery + 5 && alarmState.lowBattery) {
+                addAlarm('SYS', 'Battery recovered', 'alarm-normal');
+                alarmState.lowBattery = false;
+            }
+
+            /* —— Battery & EV Charging Card ————————————————————————————————— */
+            (function updateBatteryCard() {
+                const avgBatt    = data.system.avgBattery;
+                const avgVolt    = (data.T1.voltage + data.T2.voltage) / 2;
+                const netWatts   = data.system.totalPower * 1000;
+                const battCapKwh = batterySettings.capacityKwh;
+                const battKwh    = data.system.batteryKwh || parseFloat((battCapKwh * avgBatt / 100).toFixed(2));
+                const el = id => document.getElementById(id);
+
+                /* percentage + kWh + progress bar */
+                if (el('batteryPct'))  el('batteryPct').textContent  = avgBatt.toFixed(1) + '%';
+                if (el('batteryKwh'))  el('batteryKwh').textContent  = battKwh.toFixed(2) + ' kWh';
+                if (el('batteryBar')) {
+                    el('batteryBar').style.width = Math.min(100, avgBatt) + '%';
+                    el('batteryBar').style.background = avgBatt < 20
+                        ? '#e74c3c'
+                        : avgBatt < 50
+                        ? 'var(--amber)'
+                        : 'linear-gradient(90deg,var(--green),var(--accent2))';
+                }
+
+                if (el('batteryVoltage')) el('batteryVoltage').textContent = avgVolt.toFixed(1) + ' V';
+
+                /* net power — positive = charging, negative = draining */
+                if (el('batteryChargeRate')) {
+                    const sign = netWatts >= 0 ? '+' : '';
+                    el('batteryChargeRate').textContent = sign + netWatts.toFixed(0) + ' W';
+                    el('batteryChargeRate').style.color = netWatts >= 0 ? 'var(--green)' : 'var(--red)';
+                }
+
+                /* ETA to full or empty */
+                if (el('batteryETA') && el('batteryETALabel')) {
+                    if (netWatts > 5) {
+                        const remainKwh = battCapKwh * (1 - avgBatt / 100);
+                        const etaHrs    = remainKwh / (netWatts / 1000);
+                        el('batteryETALabel').textContent = 'Est. Full';
+                        el('batteryETA').textContent = etaHrs > 99 ? '>99 hrs' : etaHrs.toFixed(1) + ' hrs';
+                    } else if (netWatts < -5) {
+                        const availKwh = battCapKwh * (avgBatt / 100);
+                        const etaHrs   = availKwh / (Math.abs(netWatts) / 1000);
+                        el('batteryETALabel').textContent = 'Est. Empty';
+                        el('batteryETA').textContent = etaHrs > 99 ? '>99 hrs' : etaHrs.toFixed(1) + ' hrs';
+                    } else {
+                        el('batteryETALabel').textContent = 'Est. Full';
+                        el('batteryETA').textContent = '— idle';
+                    }
+                }
+
+                /* EV range estimate */
+                if (el('evRange')) el('evRange').textContent = (battKwh / batterySettings.evKwhPerKm).toFixed(0) + ' km';
+
+                /* status pill */
+                if (el('batteryStatusText')) {
+                    el('batteryStatusText').textContent =
+                        avgBatt >= 95  ? 'Full' :
+                        avgBatt <= 10  ? '⚠ Low' :
+                        netWatts > 5   ? 'Charging' :
+                        netWatts < -5  ? 'Draining' : 'Idle';
+                }
+            })();
+
+            updateAnalytics(data);
+            if (typeof updatePowerCurveDots === 'function')
+                updatePowerCurveDots(data.T1.windSpeed, data.T1.power, data.T2.windSpeed, data.T2.power);
+            if (typeof updateExpectedVsActual === 'function')
+                updateExpectedVsActual(data);
+
+            /* connection indicator in footer */
+            document.title = `Blue Horizon Scada - ${anyRunning ? '🟢' : '⚪️'} ${anyFault ? '🔴 FAULT' : ''}`;
+
+        } catch (err) {
+            /* If fetch fails (server offline, wrong port etc...),
+            log it and add an alarm to see it on screen
+            to prevent dashboard from crashing on network error.
+            */
+           console.error('fetchData error:', err);
+           fetchFailCount = (fetchFailCount || 0) + 1 ;
+           if (fetchFailCount === 3) {
+            addAlarm('SYS', 'Server unreachable - check backend', 'alarm-fault');
+            document.getElementById('sysPill').style.opacity = '0.4';
+           } 
+           return;
+        }
+        fetchFailCount = 0;
+        document.getElementById('sysPill').style.opacity = '1';
+       }
+
+            /* SCADA POLL CYCLE — interval controlled by Settings dropdown */
+            let pollIntervalId = null;
+
+           const ws = new WebSocket('ws://localhost:3001');
+           ws.onmessage = e => {
+            try { const data = JSON.parse(e.data); processData(data); }
+            catch(err) { console.error('WS parse error', err); }
+           };
+           ws.onclose = () => {
+            addAlarm('SYS', 'WebSocket disconnected - retrying...', 'alarm-fault');
+            setTimeout(() => location.reload(), 3000);
+           };
+
+            /* data now comes via WebSocket — no polling needed */
+
+            /* wire the Settings poll interval dropdown */
+            /* poll interval dropdown — note: interval is now controlled server-side via WebSocket broadcast */
+            const pollSelect = document.getElementById('pollInterval');
+            if (pollSelect) {
+                pollSelect.addEventListener('change', () => {
+                    addAlarm('SYS', 'Poll interval setting noted — WebSocket pushes every 2s from server', 'alarm-idle');
+                });
+            }
+
+            /* clears both alarm tables and resets the counter */
+            function clearAllAlarms() {
+                document.getElementById('alarmBody').innerHTML = '';
+                const full = document.getElementById('alarmBodyFull');
+                if (full) full.innerHTML = '';
+                alarmCount = 0;
+                document.getElementById('alarmCount').textContent = '0 events';
+                addAlarm('SYS', 'Alarm log cleared', 'alarm-idle');
+            }
+
+            /* charging window background highlight plugin */
+           Chart.register({
+               id: 'chargingWindow',
+               beforeDraw(chart) {
+                   const hour = new Date().getHours();
+                   if (!(hour >= 15 || hour < 10)) return;
+                   const { ctx, scales: { x, y } } = chart;
+                   if (!y) return;
+                   ctx.save();
+                   ctx.fillStyle = 'rgba(46,204,143,0.06)';
+                   ctx.fillRect(x.left, y.top, x.right - x.left, y.bottom - y.top);
+                   ctx.restore();
+               }
+           });
+
+            /*
+            Chart Setup
+            */
+           const chartCanvas = document.getElementById('chart');
+           const ctx = chartCanvas.getContext('2d');
+
+           const liveChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels:[], /* Time labels on x-axis */
+                datasets: [
+                    {
+                        label: 'T1 Power (kW)', yAxisID: 'yPower', 
+                        data: [],
+                        borderColor: '#2c49a6',
+                        backgroundColor: 'rgba(44,73,166,0.08)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        fill: true
+                    },
+                    {
+                        label: 'T2 Power (kW)', yAxisID: 'yPower',
+                        data: [],
+                        borderColor: '#2ecc8f', /* green line */
+                        backgroundColor: 'rgba(46,204,143,0.08)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        fill: true
+                    },
+                    {
+                        label: 'Sim Wind (m/s)', yAxisID: 'yWind',
+                        data: [],
+                        borderColor: '#f5a623', /* amber line */
+                        backgroundColor: 'rgba(245,166,35,0.05)',
+                        borderWidth: 1.5,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        borderDash: [5, 4],
+                        fill: false
+                    },
+                    {
+                        label: 'Real Wind Munster (m/s)', yAxisID: 'yWind',
+                        data: [],
+                        borderColor: '#e8622a',
+                        backgroundColor: 'transparent',
+                        borderWidth: 1.5,
+                        tension: 0.1,
+                        pointRadius: 0,
+                        borderDash: [2, 3],
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 800, easing: 'easeInOutQuart' },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: '#6b6b80',
+                            font: { family: 'DM Sans', size: 12 },
+                            boxWidth: 12,
+                            padding: 16
+                        }
+                    },
+                    tooltip: { enabled: true }
+                },
+
+            scales: {
+                x: {
+                    /* X-axis = time */
+                    ticks: {
+                        color: '#a8a8b8',
+                        font: { family: 'DM Sans', size: 11 },
+                        maxTicksLimit: 8
+                    },
+                    grid: {
+                        color: 'rgba(0,0,0,0.05)'
+                    }
+                },
+                yPower: {
+                    type: 'linear',
+                    position: 'left',
+                    beginAtZero: true,
+                    title: { display: true, text: 'kW', color: '#a8a8b8', font: { family: 'DM Sans', size: 11 } },
+                    ticks: {
+                        color: '#a8a8b8',
+                        font: { family: 'DM Sans', size: 11 }
+                    },
+                    grid: {
+                        color: 'rgba(0,0,0,0.05)'
+                    }
+                },
+                yWind: {
+                    type: 'linear',
+                    position: 'right',
+                    beginAtZero: true,
+                    title: { display: true, text: 'm/s', color: '#a8a8b8', font: { family: 'DM Sans', size: 11 } },
+                    ticks: {
+                        color: '#a8a8b8',
+                        font: { family: 'DM Sans', size: 11 }
+                    },
+                    grid: { drawOnChartArea: false }
+                }
+            }
+        }
+    });
+
+           /* Update chart */
+
+           function updateChart(t1power, t2power, simWind, realWind) {
+            /* x-axis label = current time */
+            const timeLabel = new Date().toLocaleTimeString('en-AU', { hour12: false });
+
+            /* push new values onto each dataset */
+            liveChart.data.labels.push(timeLabel);
+            liveChart.data.datasets[0].data.push(t1power);
+            liveChart.data.datasets[1].data.push(t2power);
+            liveChart.data.datasets[2].data.push(simWind);
+            if (liveChart.data.datasets[3]) {
+                liveChart.data.datasets[3].data.push(realWind !== undefined ? realWind : null);
+            }
+
+            /* keep last 60 points = 2 minutes at 2s polling */
+            if (liveChart.data.labels.length > 60) {
+                liveChart.data.labels.shift();
+                liveChart.data.datasets.forEach(ds => ds.data.shift());
+            }
+
+            liveChart.update('none');
+           }
+
+            /* 
+            Turbine Spin Controller
+            id = "T1" or "T2"
+            windSpeed = live number from the backend
+            status = "Running", "Stopped", "Fault"
+            */
+           const spinState = { T1: null, T2: null };
+
+           function updateTurbineSpin(id, windSpeed, status) {
+            const blades = document.getElementById(id === 'T1' ? 't1-blades' : 't2-rotor');
+            if (!blades) return;
+
+            if (status === 'RUNNING' && windSpeed > 0) {
+                const duration = Math.min(8, Math.max(0.5, 10 / windSpeed));
+                /* only update duration if it changed by more than 0.3s — prevents animation restart */
+                if (spinState[id] === null || Math.abs(duration - spinState[id]) > 0.3) {
+                    blades.style.animationDuration = duration + 's';
+                    spinState[id] = duration;
+                }
+                blades.style.animationPlayState = 'running';
+            } else {
+                blades.style.animationPlayState = 'paused';
+                spinState[id] = null;
+            }
+           }
+
+           function annotateChartFault(id) {
+            const time = new Date().toLocaleTimeString('en-AU', { hour12: false });
+            const ds = liveChart.data.labels.length -1;
+            if (!liveChart.options.plugins.annotation) return;
+            // Uses chart.js annotation plugin 
+           }
+
+           /* Weather widget */
+
+           const weatherCodes = {
+            0: { icon: '☀️',  desc: 'Clear sky' },
+            1: { icon: '🌤️',  desc: 'Mostly clear' },
+            2: { icon: '⛅️',  desc: 'Partly cloudy' },
+            3: { icon: '🌥️',  desc: 'Overcast' },
+            45: { icon: '🌫️',  desc: 'Foggy' },
+            48: { icon: '🌫️', desc: 'Icy fog' },
+            51: { icon: '🌦️',  desc: 'Light drizzle' },
+            61: { icon: '🌧️',  desc: 'Light rain' },
+            63: { icon: '🌧️', desc: 'Moderate rain' },
+            65: { icon: '🌧️', desc: 'Heavy rain' },
+            80: { icon: '🌦️', desc: 'Rain showers' },
+            95: { icon: '⛈️', desc: 'Thunderstorm' },
+           };
+
+           async function fetchWeather() {
+            try {
+                const url = 'https://api.open-meteo.com/v1/forecast?latitude=-32.13&longitude=115.78&current=temperature_2m,weather_code,wind_speed_10m&hourly=wind_speed_10m&timezone=Australia/Perth&forecast_days=1';
+                const res = await fetch(url);
+                const data = await res.json();
+
+                const temp = data.current.temperature_2m;
+                const code = data.current.weather_code;
+                const windKmh = data.current.wind_speed_10m;
+                const windMs  = parseFloat((windKmh / 3.6).toFixed(1));
+
+                /* push real wind to server so turbines simulateaccurately */
+                try {
+                    await fetch('http://localhost:3000/wind/update', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ windSpeed: windMs })
+                    });
+                } catch(e) { /* server may not be ready */}
+
+                /* update real wind badge in header */
+                const rwEl = document.getElementById('realWindDisplay');
+                const rlEl = document.getElementById('realWindLabel');
+                if (rwEl) rwEl.textContent = windMs + ' m/s';
+                if (rlEl) rlEl.textContent = 'Munster WA · Live';
+
+                const keys = Object.keys(weatherCodes).map(Number).sort((a,b) => a-b);
+                const match = keys.filter(kc => kc <= code).pop() || 0;
+                const weather = weatherCodes[match] || { icon: '🌡️', desc: 'Unknown' };
+
+                document.getElementById('weatherIcon').textContent = weather.icon;
+                document.getElementById('weatherTemp').textContent = `${Math.round(temp)}°C`;
+                document.getElementById('weatherDesc').textContent = weather.desc + ' · Perth';
+
+                /* 6hr forecast */
+                const grid = document.getElementById('forecastGrid');
+                if (grid && data.hourly) {
+                    const now = new Date();
+                    const hours = data.hourly.time
+                        .map((t, i) => ({ time: new Date(t), wind: data.hourly.wind_speed_10m[i] }))
+                        .filter(h => h.time > now)
+                        .slice(0, 6);
+                    grid.innerHTML = hours.map(h => `
+                        <div style="text-align:center;padding:10px 4px;background:var(--surface2);border-radius:var(--radius-sm);">
+                            <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">
+                                ${h.time.getHours().toString().padStart(2,'0')}:00
+                            </div>
+                            <div style="font-size:18px;font-weight:600;color:var(--text-primary);">
+                                ${(h.wind / 3.6).toFixed(1)}
+                            </div>
+                            <div style="font-size:10px;color:var(--text-muted);">m/s</div>
+                        </div>
+                    `).join('');
+                    const updated = document.getElementById('forecastUpdated');
+                    if (updated) updated.textContent = 'Updated ' + now.toLocaleTimeString('en-AU', {hour12:false});
+                }
+
+            } catch (err) {
+                document.getElementById('weatherTemp').textContent = '--°C';
+                document.getElementById('weatherDesc').textContent = 'Weather unavailable';
+            }
+           }
+
+           fetchWeather();
+           setInterval(fetchWeather, 600000);
+
+           (function() {
+            const today = new Date().toLocaleDateString('en-CA');
+            const inp = document.getElementById('historyDate');
+            if (inp) inp.value = today;
+           })();
+
+           const ctxHistory = document.getElementById('chartHistory').getContext('2d');
+           const histChart = new Chart(ctxHistory, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: 'T1 Power (kW)',
+                        yAxisID: 'yPower',
+                        data: [],
+                        borderColor: '#2c49a6',
+                        backgroundColor: 'rgba(44,73,166,0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        fill: true
+                    },
+                    {
+                        label: 'T2 Power (kW)',
+                        yAxisID: 'yPower',
+                        data: [],
+                        borderColor: '#2ecc8f',
+                        backgroundColor: 'rgba(46,204,143,0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        fill: true
+                    },
+                    {
+                        label: 'Wind Speed (m/s)',
+                        data: [],
+                        borderColor: '#f5a623',
+                        backgroundColor: 'transparent',
+                        borderWidth: 1.5,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        borderDash: [4,3],
+                        fill: false,
+                        yAxisID: 'yWind'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 400 },
+                interaction: { mode: 'index', intersect: false },
+
+                plugins: {
+                    legend: {
+                        labels: { color: '#6b6b80', font: {
+                            family: 'DM Sans', size: 12 }}
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: (items) => {
+                                return items[0].label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: '#a8a8b8',
+                            font: { family: 'DM Sans', size: 10},
+                            maxTicksLimit: 12,
+                            maxRotation: 0
+                        },
+                        grid: { color: 'rgba(0,0,0,0.04)' }
+                    },
+                    yPower: {
+                        type: 'linear',
+                        position: 'left',
+                        title: { display: true, text: 'kW', color: '#a8a8b8', font: { family: 'DM Sans', size: 11 } },
+                        beginAtZero: true,
+                        ticks: { color: '#a8a8b8', font: { family: 'DM Sans', size: 11 } },
+                        grid: { color: 'rgba(0,0,0,0.04)' }
+                    },
+                    yWind: {
+                        type: 'linear',
+                        position: 'right',
+                        title: { display: true, text: 'm/s', color: '#a8a8b8', font: { family: 'DM Sans', size: 11 } },
+                        beginAtZero: true,
+                        ticks: { color: '#a8a8b8', font: { family: 'DM Sans', size: 11 } },
+                        grid: { drawOnChartArea: false }
+                    }
+                }
+            }
+           });
+
+           let currentHistTab = 'combined';
+
+           function switchHistTab(tab, btn) {
+            currentHistTab = tab;
+            document.querySelectorAll('#section-analytics .filter-btn').forEach(b=> b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            loadHistoricalChart();
+           }
+
+           async function loadHistoricalChart() {
+            const dateInput = document.getElementById('historyDate');
+            const statusEl = document.getElementById('historyStatus');
+            const date = dateInput ? dateInput.value : new Date().toLocaleDateString('en-CA');
+
+            if (statusEl) statusEl.textContent = 'Loading...';
+            try {
+                const res = await fetch(`http://localhost:3000/history?date=${date}`);
+                const data = await res.json();
+
+                if (statusEl) {
+                    statusEl.textContent = data.totalPoints > 0
+                    ? `${data.totalPoints} readings • ${new Date(data.window.start).toLocaleString('en-AU', {hour12: false})} → ${new Date(data.window.end).toLocaleString('en-AU', {hour12: false})}`
+                    : 'No data for this window - turbines may not have been running';
+                }
+
+                const source = data.T1.length > 0 ? data.T1 : data.T2;
+                const labels = source.map(p => {
+                    const d = new Date(p.time);
+                    return d.toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit', hour12: false });
+                });
+
+                const t1Power = data.T1.map(p => p.power);
+                const t2Power = data.T2.map(p => p.power);
+                const windData = source.map(p => p.windSpeed);
+
+                function bucketAvg(arr, n) {
+                    if (arr.length <= n) return arr;
+                    const sz = Math.ceil(arr.length / n), out = [];
+                    for (let i = 0; i < arr.length; i += sz) {
+                        const b = arr.slice(i, i+sz);
+                        out.push(parseFloat((b.reduce((s,v)=>s+v,0)/b.length).toFixed(3)));
+                    }
+                    return out;
+                }
+                function bucketLbl(arr, n) {
+                    if (arr.length <= n) return arr;
+                    const sz = Math.ceil(arr.length / n), out = [];
+                    for (let i = 0; i < arr.length; i += sz) out.push(arr[i]);
+                    return out;
+                }
+                const _N  = 120;
+                const dsL = bucketLbl(labels, _N);
+                const dsT1 = bucketAvg(t1Power, _N);
+                const dsT2 = bucketAvg(t2Power, _N);
+                const dsW  = bucketAvg(windData, _N);
+
+                histChart.data.labels = dsL;
+
+                if (currentHistTab === 'T1') {
+                    histChart.data.datasets[0].data = dsT1;
+                    histChart.data.datasets[0].hidden = false;
+                    histChart.data.datasets[1].data = [];
+                    histChart.data.datasets[1].hidden = true;
+                } else if (currentHistTab === 'T2') {
+                    histChart.data.datasets[0].data = [];
+                    histChart.data.datasets[0].hidden = true;
+                    histChart.data.datasets[1].data = dsT2;
+                    histChart.data.datasets[1].hidden = false;
+                } else {
+                    histChart.data.datasets[0].data = dsT1;
+                    histChart.data.datasets[0].hidden = false;
+                    histChart.data.datasets[1].data = dsT2;
+                    histChart.data.datasets[1].hidden = false;
+                }
+
+                histChart.data.datasets[2].data = dsW;
+                histChart.update();
+
+                const interval = 10 / 3600;
+                const t1Energy = t1Power.reduce((sum, p) => sum + p * interval, 0);
+                const t2Energy = t2Power.reduce((sum, p) => sum + p * interval, 0);
+                const avgWind = windData.length > 0
+                ? windData.reduce((s,w) => s+w, 0) / windData.length : 0;
+
+                document.getElementById('hist-t1energy').textContent = t1Energy.toFixed(3) + 'kWh';
+                document.getElementById('hist-t2energy').textContent = t2Energy.toFixed(3) + 'kWh';
+                document.getElementById('hist-total').textContent = (t1Energy + t2Energy).toFixed(3) + 'kWh';
+                document.getElementById('hist-avgwind').textContent = avgWind.toFixed(1) + 'm/s';
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'Error loading data - is the server running?';
+                console.error('History load error:', err);
+            }
+           }
+
+            (function initPowerCurve() {
+                const ctx = document.getElementById('chartPowerCurve');
+                if (!ctx) return;
+ 
+                function makeCurve(cutIn, rated, cutOut, ratedPower, maxPower, steps) {
+                    const pts = [];
+                    for (let ws = 0; ws <= cutOut; ws += steps) {
+                        let p = 0;
+                        if (ws >= cutIn && ws <= rated)
+                            p = Math.pow((ws - cutIn) / (rated - cutIn), 3) * ratedPower;
+                        else if (ws > rated && ws <= cutOut)
+                            p = maxPower;
+                        pts.push({ x: parseFloat(ws.toFixed(1)), y: parseFloat(p.toFixed(4)) });
+                    }
+                    return pts;
+                }
+ 
+                const t1Curve = makeCurve(3, 12.5, 20, 1.0, 2.0, 0.25);
+                const t2Curve = makeCurve(3, 10.0, 40, 2.0, 2.0, 0.5);
+ 
+                window.powerCurveChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            {
+                                label: 'T1 — Nature Power HAWT',
+                                data: t1Curve,
+                                borderColor: '#2c49a6',
+                                backgroundColor: 'rgba(44,73,166,0.06)',
+                                borderWidth: 2.5, tension: 0.3,
+                                pointRadius: 0, fill: true,
+                            },
+                            {
+                                label: 'T2 — VAWT (Meteor MPPT)',
+                                data: t2Curve,
+                                borderColor: '#2ecc8f',
+                                backgroundColor: 'rgba(46,204,143,0.06)',
+                                borderWidth: 2.5, tension: 0.3,
+                                pointRadius: 0, fill: true,
+                            },
+                            {
+                                label: 'T1 Live Point',
+                                data: [],
+                                borderColor: '#2c49a6',
+                                backgroundColor: '#2c49a6',
+                                pointRadius: 8, pointHoverRadius: 10,
+                                showLine: false,
+                            },
+                            {
+                                label: 'T2 Live Point',
+                                data: [],
+                                borderColor: '#2ecc8f',
+                                backgroundColor: '#2ecc8f',
+                                pointRadius: 8, pointHoverRadius: 10,
+                                showLine: false,
+                            },
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        animation: { duration: 200 },
+                        layout: { padding: { top: 4 } },
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { labels: { color:'#6b6b80', font:{ family:'DM Sans', size:12 } } },
+                            tooltip: { callbacks: {
+                                label: i => ' ' + i.dataset.label + ': ' + i.parsed.y.toFixed(3) + ' kW @ ' + i.parsed.x + ' m/s'
+                            }}
+                        },
+                        scales: {
+                            x: {
+                                type: 'linear',
+                                title: { display: true, text: 'Wind Speed (m/s)', color:'#6b6b80', font:{family:'DM Sans',size:11} },
+                                ticks: { color:'#a8a8b8', font:{family:'DM Sans',size:11} },
+                                grid: { color:'rgba(0,0,0,0.04)' },
+                                min: 0, max: 21
+                            },
+                            y: {
+                                title: { display: true, text: 'Power Output (kW)', color:'#6b6b80', font:{family:'DM Sans',size:11} },
+                                ticks: { color:'#a8a8b8', font:{family:'DM Sans',size:11} },
+                                grid: { color:'rgba(0,0,0,0.04)' },
+                                beginAtZero: true, suggestedMin: 0, max: 2.5
+                            }
+                        }
+                    }
+                });
+            })();
+ 
+            /* update live power curve dots — called inside processData */
+            function updatePowerCurveDots(t1ws, t1pw, t2ws, t2pw) {
+                if (!window.powerCurveChart) return;
+                window.powerCurveChart.data.datasets[2].data = [{ x: t1ws, y: t1pw }];
+                window.powerCurveChart.data.datasets[3].data = [{ x: t2ws, y: t2pw }];
+                window.powerCurveChart.update('none');
+            }
+ 
+            /* ─── EXPECTED VS ACTUAL UPDATER ─────────────────────────────────────────────
+               Updates the comparison card each time processData runs.
+               T1 expected from design brief: avg ~150W, peak ~1.3kW at avg Jandakot wind.
+            */
+            let _t1samples = [];
+            function updateExpectedVsActual(data) {
+                if (data.T1.status === 'RUNNING') _t1samples.push(data.T1.power);
+                if (_t1samples.length > 1800) _t1samples.shift();
+
+                const avg  = _t1samples.length > 0 ? _t1samples.reduce((s,v)=>s+v,0)/_t1samples.length : 0;
+                const peak = _t1samples.length > 0 ? Math.max(..._t1samples) : 0;
+
+                const el = (id) => document.getElementById(id);
+                if (el('a-t1actual'))     el('a-t1actual').textContent     = (avg*1000).toFixed(0)+' W';
+                if (el('a-t1peakactual')) el('a-t1peakactual').textContent = peak.toFixed(3)+' kW';
+                if (el('a-livewind'))     el('a-livewind').textContent     = (data.system.realWindSpeed||0).toFixed(1)+' m/s';
+
+                const match = el('a-matchIndicator');
+                if (match && _t1samples.length > 10) {
+                    const pct = ((avg - 0.150)/0.150*100).toFixed(0);
+                    const abs = Math.abs(pct);
+                    if (abs < 30) {
+                        match.style.cssText = "padding:11px 15px;border-radius:var(--radius-sm);background:var(--surface2);font-size:13px;border-left:4px solid var(--green);color:var(--green);margin-bottom:14px;line-height:1.5;";
+                        match.textContent = '✓ T1 within expected range ('+pct+'% vs design brief 150W avg)';
+                    } else if (avg < 0.150) {
+                        match.style.cssText = "padding:11px 15px;border-radius:var(--radius-sm);background:var(--surface2);font-size:13px;border-left:4px solid var(--amber);color:var(--amber);margin-bottom:14px;line-height:1.5;";
+                        match.textContent = '⚠ T1 below expected — wind may be lower than Jandakot avg ('+pct+'% vs 150W)';
+                    } else {
+                        match.style.cssText = "padding:11px 15px;border-radius:var(--radius-sm);background:var(--surface2);font-size:13px;border-left:4px solid var(--accent2);color:var(--accent2);margin-bottom:14px;line-height:1.5;";
+                        match.textContent = '↑ T1 above expected — good wind conditions today ('+pct+'% vs 150W)';
+                    }
+                }
+            }
+
+            /* ——— BATTERY CHARGE CHART ————————————————————————————————————————————
+               Shows battery state of charge % over time.
+               Right axis shows equivalent EV range (km) = (battCapKwh × soc%) ÷ 0.15
+            */
+            (function initBatteryChart() {
+                const ctx = document.getElementById('chartBattery');
+                if (!ctx) return;
+
+                window.batteryChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [
+                            {
+                                label: 'Battery (%)',
+                                data: [],
+                                borderColor: 'rgb(46,204,143)',
+                                backgroundColor: 'rgba(46,204,143,0.10)',
+                                borderWidth: 2.5, tension: 0.3,
+                                pointRadius: 2, pointHoverRadius: 5,
+                                fill: true, yAxisID: 'yBatt'
+                            },
+                            {
+                                label: 'EV Range (km)',
+                                data: [],
+                                borderColor: 'rgb(44,73,166)',
+                                backgroundColor: 'transparent',
+                                borderWidth: 1.5, tension: 0.3,
+                                pointRadius: 0,
+                                borderDash: [5, 4],
+                                fill: false, yAxisID: 'yRange'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        animation: { duration: 400 },
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { labels: { color:'#6b6b80', font:{ family:'DM Sans', size:12 } } },
+                            tooltip: { callbacks: { label: i =>
+                                ' ' + i.dataset.label + ': ' + i.parsed.y.toFixed(1)
+                            }}
+                        },
+                        scales: {
+                            x: {
+                                ticks: { color:'#a8a8b8', font:{family:'DM Sans',size:11}, maxTicksLimit:8, maxRotation:0 },
+                                grid: { color:'rgba(0,0,0,0.04)' }
+                            },
+                            yBatt: {
+                                type:'linear', position:'left',
+                                min: 0,
+                                max: 100,
+                                title: { display:true, text:'Battery (%)', color:'#6b6b80', font:{family:'DM Sans',size:11} },
+                                ticks: { color:'#a8a8b8', font:{family:'DM Sans',size:11}, maxTicksLimit:6,
+                                    callback: v => v + '%' },
+                                grid: { color:'rgba(0,0,0,0.04)' }
+                            },
+                            yRange: {
+                                type:'linear', position:'right',
+                                beginAtZero: false,
+                                title: { display:true, text:'EV Range (km)', color:'rgb(44,73,166)', font:{family:'DM Sans',size:11} },
+                                ticks: { color:'rgb(44,73,166)', font:{family:'DM Sans',size:11}, maxTicksLimit:6 },
+                                grid: { drawOnChartArea: false }
+                            }
+                        }
+                    }
+                });
+            })();
+
+            /* update battery chart from history — called inside redrawAnalyticsCharts */
+            function redrawBatteryChart() {
+                if (!window.batteryChart) return;
+                const maxPts = analyticsRangeMin <= 5 ? 60 : analyticsRangeMin <= 30 ? 200 : analyticsRangeMin <= 60 ? 400 : 600;
+                const pts    = downsample(getFilteredHistory(analyticsRangeMin, analyticsZoomPct), maxPts);
+                const labels = pts.map(d => d.timeLabel);
+                const battPct  = pts.map(d => d.battery || 0);
+                const evRangeD = pts.map(d => d.battery ? parseFloat(((22.26 * d.battery / 100) / 0.15).toFixed(1)) : 0);
+
+                window.batteryChart.data.labels           = labels;
+                window.batteryChart.data.datasets[0].data = battPct;
+                window.batteryChart.data.datasets[1].data = evRangeD;
+                window.batteryChart.update('none');
+
+                /* update header badges */
+                if (pts.length > 0) {
+                    const lastBatt  = battPct[battPct.length - 1];
+                    const lastRange = evRangeD[evRangeD.length - 1];
+                    const b = document.getElementById('ana-battPct');
+                    const r = document.getElementById('ana-evRange');
+                    if (b) b.textContent = lastBatt.toFixed(1) + '%';
+                    if (r) r.textContent = lastRange.toFixed(0) + ' km';
+                }
+            }
+        </script>
+
+    </body>
+</html>

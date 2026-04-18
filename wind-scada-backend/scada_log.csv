@@ -1,0 +1,1 @@
+timestamp, turbine_id, turbine_name, wind_speed, power_kw, battery_pct, rpm, temperature, voltage,status
